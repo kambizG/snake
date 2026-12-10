@@ -314,8 +314,7 @@
         .home-view {
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            gap: clamp(18px, 4vh, 32px);
+            gap: clamp(12px, 3vh, 24px);
         }
 
         .home-view[hidden] {
@@ -341,12 +340,45 @@
             font-size: 13px;
         }
 
-        .game-list {
-            max-height: min(65vh, 640px);
+        .home-categories {
+            min-height: 0;
+            flex: 1;
             overflow-y: auto;
+            display: grid;
+            align-content: start;
+            gap: clamp(16px, 3vh, 24px);
+        }
+
+        .home-category {
+            display: grid;
+            gap: 10px;
+        }
+
+        .home-category-title {
+            margin: 0;
+            color: var(--lime);
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .game-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 13px;
+        }
+
+        .media-category .game-list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .media-card {
+            grid-template-columns: 76px minmax(0, 1fr);
+            align-items: center;
+        }
+
+        .media-card .game-icon {
+            aspect-ratio: 1;
         }
 
         .game-card {
@@ -856,76 +888,86 @@
 <body>
     <main class="app home-mode" id="app">
         <div class="topbar">
-            <button class="home-button" id="homeButton" type="button" aria-label="Back to games">← GAMES</button>
+            <button class="home-button" id="homeButton" type="button" aria-label="Back to home">← HOME</button>
             <h1 class="brand">POCKET ARCADE</h1>
             <button class="install-button" id="installButton" type="button">＋ INSTALL</button>
         </div>
 
         <section class="home-view" id="homeView" aria-labelledby="homeTitle">
             <div class="home-intro">
-                <h2 class="home-title" id="homeTitle">Pick your game</h2>
-                <p class="home-copy">A little arcade, always in your pocket.</p>
+                <h2 class="home-title" id="homeTitle">Choose what to play or watch</h2>
+                <p class="home-copy">Games and media, all in one place.</p>
             </div>
-            <div class="game-list">
-                <button class="game-card" type="button" data-open-game="snake">
-                    <span class="game-icon" aria-hidden="true">
-                        <svg viewBox="0 0 120 100" fill="none">
-                            <path d="M25 29h25v21h24V29h22v21H74v21H50v-21H25z" fill="#b7f36b" stroke="#101812" stroke-width="5" stroke-linejoin="round"/>
-                            <circle cx="87" cy="38" r="3" fill="#20311b"/>
-                            <circle cx="44" cy="80" r="8" fill="#ff806b"/>
-                            <path d="M20 17v66M12 25h16M12 75h16" stroke="#77956a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-                        </svg>
-                    </span>
-                    <span class="game-card-copy">
-                        <span class="game-card-title">Snake</span>
-                        <span class="game-card-description">Classic retro arcade</span>
-                    </span>
-                </button>
-                <button class="game-card" type="button" data-open-game="river">
-                    <span class="game-icon" aria-hidden="true">
-                        <svg viewBox="0 0 120 100" fill="none">
-                            <path d="M5 0c31 19 29 36 4 50 30 18 29 35 1 50h105c-24-17-25-34 0-50-24-17-25-34 0-50z" fill="#287c86"/>
-                            <path d="M47 61 60 34l13 27-13 9z" fill="#f3cf76" stroke="#101812" stroke-width="4" stroke-linejoin="round"/>
-                            <path d="m60 34 8 24-8-4-8 4z" fill="#ff806b"/>
-                            <path d="M16 28h13v13H16zm74 32h14v14H90z" fill="#ff806b" stroke="#101812" stroke-width="3"/>
-                            <path d="M15 5h4v17h-4zm79 74h4v16h-4z" fill="#c6a463"/>
-                        </svg>
-                    </span>
-                    <span class="game-card-copy">
-                        <span class="game-card-title">River Run</span>
-                        <span class="game-card-description">Dodge, shoot, refuel</span>
-                    </span>
-                </button>
-                <button class="game-card" type="button" data-open-game="water-piano">
-                    <span class="game-icon" aria-hidden="true">
-                        <svg viewBox="0 0 120 100" fill="none">
-                            <path d="M4 35c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 53c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 71c14-13 25 13 39 0s25 13 39 0 24 13 34 0" stroke="#71c3c0" stroke-width="5" stroke-linecap="round"/>
-                            <circle cx="34" cy="27" r="13" fill="#c8f2df" fill-opacity=".72"/>
-                            <circle cx="34" cy="27" r="6" fill="#287c86"/>
-                            <circle cx="86" cy="22" r="7" fill="#f3cf76"/>
-                            <path d="M86 10v12" stroke="#f3cf76" stroke-width="3"/>
-                        </svg>
-                    </span>
-                    <span class="game-card-copy">
-                        <span class="game-card-title">Water Piano</span>
-                        <span class="game-card-description">Play notes on the water</span>
-                    </span>
-                </button>
-                <button class="game-card" type="button" data-open-game="movies">
-                    <span class="game-icon" aria-hidden="true">
-                        <svg viewBox="0 0 120 100" fill="none">
-                            <rect x="17" y="20" width="86" height="60" rx="8" fill="#172119" stroke="#71c3c0" stroke-width="4"/>
-                            <path d="m51 36 27 14-27 14z" fill="#b7f36b"/>
-                            <path d="M25 14h12v12H25zm24 0h12v12H49zm24 0h12v12H73zm-48 60h12v12H25zm24 0h12v12H49zm24 0h12v12H73z" fill="#f3cf76"/>
-                        </svg>
-                    </span>
-                    <span class="game-card-copy">
-                        <span class="game-card-title">Movies</span>
-                        <span class="game-card-description">Stream from your library</span>
-                    </span>
-                </button>
+            <div class="home-categories">
+                <section class="home-category" aria-labelledby="gamesCategoryTitle">
+                    <h3 class="home-category-title" id="gamesCategoryTitle">Games</h3>
+                    <div class="game-list">
+                    <button class="game-card" type="button" data-open-game="snake">
+                        <span class="game-icon" aria-hidden="true">
+                            <svg viewBox="0 0 120 100" fill="none">
+                                <path d="M25 29h25v21h24V29h22v21H74v21H50v-21H25z" fill="#b7f36b" stroke="#101812" stroke-width="5" stroke-linejoin="round"/>
+                                <circle cx="87" cy="38" r="3" fill="#20311b"/>
+                                <circle cx="44" cy="80" r="8" fill="#ff806b"/>
+                                <path d="M20 17v66M12 25h16M12 75h16" stroke="#77956a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                            </svg>
+                        </span>
+                        <span class="game-card-copy">
+                            <span class="game-card-title">Snake</span>
+                            <span class="game-card-description">Classic retro arcade</span>
+                        </span>
+                    </button>
+                    <button class="game-card" type="button" data-open-game="river">
+                        <span class="game-icon" aria-hidden="true">
+                            <svg viewBox="0 0 120 100" fill="none">
+                                <path d="M5 0c31 19 29 36 4 50 30 18 29 35 1 50h105c-24-17-25-34 0-50-24-17-25-34 0-50z" fill="#287c86"/>
+                                <path d="M47 61 60 34l13 27-13 9z" fill="#f3cf76" stroke="#101812" stroke-width="4" stroke-linejoin="round"/>
+                                <path d="m60 34 8 24-8-4-8 4z" fill="#ff806b"/>
+                                <path d="M16 28h13v13H16zm74 32h14v14H90z" fill="#ff806b" stroke="#101812" stroke-width="3"/>
+                                <path d="M15 5h4v17h-4zm79 74h4v16h-4z" fill="#c6a463"/>
+                            </svg>
+                        </span>
+                        <span class="game-card-copy">
+                            <span class="game-card-title">River Run</span>
+                            <span class="game-card-description">Dodge, shoot, refuel</span>
+                        </span>
+                    </button>
+                    <button class="game-card" type="button" data-open-game="water-piano">
+                        <span class="game-icon" aria-hidden="true">
+                            <svg viewBox="0 0 120 100" fill="none">
+                                <path d="M4 35c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 53c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 71c14-13 25 13 39 0s25 13 39 0 24 13 34 0" stroke="#71c3c0" stroke-width="5" stroke-linecap="round"/>
+                                <circle cx="34" cy="27" r="13" fill="#c8f2df" fill-opacity=".72"/>
+                                <circle cx="34" cy="27" r="6" fill="#287c86"/>
+                                <circle cx="86" cy="22" r="7" fill="#f3cf76"/>
+                                <path d="M86 10v12" stroke="#f3cf76" stroke-width="3"/>
+                            </svg>
+                        </span>
+                        <span class="game-card-copy">
+                            <span class="game-card-title">Water Piano</span>
+                            <span class="game-card-description">Play notes on the water</span>
+                        </span>
+                    </button>
+                    </div>
+                </section>
+                <section class="home-category media-category" aria-labelledby="mediaCategoryTitle">
+                    <h3 class="home-category-title" id="mediaCategoryTitle">Media</h3>
+                    <div class="game-list">
+                    <button class="game-card media-card" type="button" data-open-game="movies">
+                        <span class="game-icon" aria-hidden="true">
+                            <svg viewBox="0 0 120 100" fill="none">
+                                <rect x="17" y="20" width="86" height="60" rx="8" fill="#172119" stroke="#71c3c0" stroke-width="4"/>
+                                <path d="m51 36 27 14-27 14z" fill="#b7f36b"/>
+                                <path d="M25 14h12v12H25zm24 0h12v12H49zm24 0h12v12H73zm-48 60h12v12H25zm24 0h12v12H49zm24 0h12v12H73z" fill="#f3cf76"/>
+                            </svg>
+                        </span>
+                        <span class="game-card-copy">
+                            <span class="game-card-title">Movies</span>
+                            <span class="game-card-description">Stream from your library</span>
+                        </span>
+                    </button>
+                    </div>
+                </section>
             </div>
-            <p class="home-tagline">PICK A GAME AND PLAY</p>
+            <p class="home-tagline">PICK A GAME OR OPEN YOUR MEDIA</p>
         </section>
 
         <section class="game-view" id="snakeView" aria-label="Snake game">
