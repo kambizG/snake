@@ -757,101 +757,14 @@
             border-color: var(--lime);
         }
 
-        .cube-score-row {
-            min-height: 64px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            border: 1px solid #29382b;
-            border-radius: 14px;
-            background: rgba(26, 37, 28, 0.88);
-        }
-
-        .cube-stat {
-            display: grid;
-            gap: 5px;
-        }
-
-        .cube-stat-value {
+        .river-stat-value {
             color: var(--lime);
             font-size: 20px;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
         }
 
-        .cube-stage-frame {
-            min-height: 0;
-            flex: 1;
-            display: grid;
-            place-items: center;
-            overflow: hidden;
-            perspective: 760px;
-            touch-action: none;
-        }
-
-        .cube-stage {
-            --cube-unit: min(25vw, 76px);
-            position: relative;
-            width: calc(var(--cube-unit) * 3);
-            height: calc(var(--cube-unit) * 3);
-            transform-style: preserve-3d;
-            transition: transform 90ms linear;
-            will-change: transform;
-        }
-
-        .cube-sticker {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: var(--cube-unit);
-            height: var(--cube-unit);
-            margin: calc(var(--cube-unit) / -2);
-            border: max(2px, calc(var(--cube-unit) * 0.035)) solid #111;
-            border-radius: calc(var(--cube-unit) * 0.12);
-            backface-visibility: hidden;
-            box-shadow: inset 0 0 0 1px #ffffff18;
-        }
-
-        .cube-controls {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 7px;
-        }
-
-        .cube-turn-button {
-            min-height: 46px;
-            border: 1px solid #354537;
-            border-radius: 11px;
-            background: linear-gradient(145deg, #253328, #19231b);
-            color: #e6f4d7;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        .cube-turn-button span {
-            color: var(--lime);
-        }
-
-        .cube-turn-button:active {
-            transform: translateY(1px);
-            filter: brightness(1.15);
-        }
-
-        .cube-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .cube-actions .small-button {
-            flex: 1;
-            padding-inline: 8px;
-        }
-
-        .cube-hint {
+        .river-hint {
             margin: 0;
             color: var(--muted);
             font-size: 11px;
@@ -1308,19 +1221,6 @@
                 gap: 8px;
             }
 
-            .cube-stage {
-                --cube-unit: min(21vw, 58px);
-            }
-
-            .cube-score-row {
-                min-height: 52px;
-                padding-block: 7px;
-            }
-
-            .cube-turn-button {
-                min-height: 40px;
-            }
-
             .river-view {
                 gap: 7px;
             }
@@ -1398,21 +1298,6 @@
                     <span class="game-card-copy">
                         <span class="game-card-title">Snake</span>
                         <span class="game-card-description">Classic retro arcade</span>
-                    </span>
-                </button>
-                <button class="game-card" type="button" data-open-game="cube">
-                    <span class="game-icon" aria-hidden="true">
-                        <svg viewBox="0 0 120 110" fill="none">
-                            <path d="m60 12 39 22v44l-39 22-39-22V34z" fill="#101812" stroke="#d7e5cd" stroke-width="4" stroke-linejoin="round"/>
-                            <path d="m60 12 39 22-39 23-39-23z" fill="#ffcb4b" stroke="#101812" stroke-width="3" stroke-linejoin="round"/>
-                            <path d="M21 34v44l39 22V57z" fill="#4188ff" stroke="#101812" stroke-width="3" stroke-linejoin="round"/>
-                            <path d="M99 34v44L60 100V57z" fill="#ff5a4f" stroke="#101812" stroke-width="3" stroke-linejoin="round"/>
-                            <path d="m47 20 1 44m25-38 1 43M34 42l39 22M47 49l39-22M34 63l39 22" stroke="#101812" stroke-width="2.5"/>
-                        </svg>
-                    </span>
-                    <span class="game-card-copy">
-                        <span class="game-card-title">Cube</span>
-                        <span class="game-card-description">3D color puzzle</span>
                     </span>
                 </button>
                 <button class="game-card" type="button" data-open-game="river">
@@ -1525,41 +1410,11 @@
         <footer class="footer">GROW LONGER. DON'T BITE YOUR TAIL.</footer>
         </section>
 
-        <section class="game-view" id="cubeView" aria-label="Rubik's Cube game">
-            <div class="cube-score-row">
-                <div class="cube-stat">
-                    <span class="score-label">TIME</span>
-                    <output class="cube-stat-value" id="cubeTime">00:00</output>
-                </div>
-                <div class="cube-stat">
-                    <span class="score-label">MOVES</span>
-                    <output class="cube-stat-value" id="cubeMoves">0</output>
-                </div>
-                <button class="small-button" id="cubeResetButton" type="button">↻ RESET</button>
-            </div>
-            <div class="cube-stage-frame" id="cubeStageFrame" aria-label="3D Rubik's Cube. Drag to rotate the view.">
-                <div class="cube-stage" id="cubeStage" aria-hidden="true"></div>
-            </div>
-            <div class="cube-controls" aria-label="Turn a cube face">
-                <button class="cube-turn-button" type="button" data-face="U">U <span>↻</span></button>
-                <button class="cube-turn-button" type="button" data-face="D">D <span>↻</span></button>
-                <button class="cube-turn-button" type="button" data-face="F">F <span>↻</span></button>
-                <button class="cube-turn-button" type="button" data-face="B">B <span>↻</span></button>
-                <button class="cube-turn-button" type="button" data-face="R">R <span>↻</span></button>
-                <button class="cube-turn-button" type="button" data-face="L">L <span>↻</span></button>
-            </div>
-            <div class="cube-actions">
-                <button class="small-button" id="cubeDirectionButton" type="button">↻ CLOCKWISE</button>
-                <button class="small-button" id="cubeScrambleButton" type="button">⤨ SCRAMBLE</button>
-            </div>
-            <p class="cube-hint">Turn faces to move stickers and mix colors.<br>Reset to return to the solved cube.</p>
-        </section>
-
         <section class="game-view river-view" id="riverView" aria-label="River Run game">
             <div class="river-hud">
                 <div class="river-stat">
                     <span class="score-label">SCORE</span>
-                    <output class="cube-stat-value" id="riverScore">0</output>
+                    <output class="river-stat-value" id="riverScore">0</output>
                 </div>
                 <div class="river-fuel" aria-label="Fuel">
                     <div class="river-stat">
@@ -1577,11 +1432,11 @@
                 </div>
                 <div class="river-stat">
                     <span class="score-label">LEVEL</span>
-                    <output class="cube-stat-value" id="riverLevelOutput">1</output>
+                    <output class="river-stat-value" id="riverLevelOutput">1</output>
                 </div>
                 <div class="river-stat">
                     <span class="score-label">WEAPON</span>
-                    <output class="cube-stat-value" id="riverWeaponOutput">LV 1</output>
+                    <output class="river-stat-value" id="riverWeaponOutput">LV 1</output>
                 </div>
                 <button class="small-button river-sound-button" id="riverSoundButton" type="button" aria-label="Mute River Run sound" aria-pressed="true">🔊</button>
                 <button class="small-button" id="riverPauseButton" type="button" aria-label="Pause River Run">Ⅱ</button>
@@ -1601,7 +1456,7 @@
                 <button class="river-control-button" id="riverDownButton" type="button" aria-label="Move backward">↓</button>
                 <button class="river-control-button" id="riverRightButton" type="button" aria-label="Steer right">→</button>
             </div>
-            <p class="cube-hint">Hold left or right to steer; hold FIRE to shoot.<br>Riverbanks, rocks, boats and enemy fire damage your 5-point hull. Flashing means temporary protection.</p>
+            <p class="river-hint">Hold left or right to steer; hold FIRE to shoot.<br>Riverbanks, rocks, boats and enemy fire damage your 5-point hull. Flashing means temporary protection.</p>
         </section>
 
         <section class="game-view piano-view" id="pianoView" aria-label="Water Piano">
@@ -1807,13 +1662,7 @@
             const app = document.getElementById('app');
             const homeView = document.getElementById('homeView');
             const snakeView = document.getElementById('snakeView');
-            const cubeView = document.getElementById('cubeView');
             const riverView = document.getElementById('riverView');
-            const cubeStage = document.getElementById('cubeStage');
-            const cubeStageFrame = document.getElementById('cubeStageFrame');
-            const cubeTimeOutput = document.getElementById('cubeTime');
-            const cubeMovesOutput = document.getElementById('cubeMoves');
-            const cubeHint = document.querySelector('.cube-hint');
             const riverBoard = document.getElementById('riverBoard');
             const riverCanvas = document.getElementById('riverCanvas');
             const riverContext = riverCanvas.getContext('2d');
@@ -1926,31 +1775,6 @@
             let selectedMovieUrl = null;
             let selectedMovieSubtitleUrl = null;
             const movieExtensions = new Set(['mp4', 'm4v', 'mov', 'mkv', 'webm', 'ogv', 'ogg']);
-            const cubeColors = {
-                '0,1,0': '#f5f4ed',
-                '0,-1,0': '#ffd84a',
-                '0,0,1': '#ff554f',
-                '0,0,-1': '#ff963e',
-                '1,0,0': '#448cff',
-                '-1,0,0': '#47cc76'
-            };
-            const cubeFaces = {
-                U: { axis: 1, sign: 1 },
-                D: { axis: 1, sign: -1 },
-                F: { axis: 2, sign: 1 },
-                B: { axis: 2, sign: -1 },
-                R: { axis: 0, sign: 1 },
-                L: { axis: 0, sign: -1 }
-            };
-            let cubelets = [];
-            let cubeMoves = 0;
-            let cubeStartedAt = 0;
-            let cubeStoppedAt = 0;
-            let cubeSolved = true;
-            let cubeReverse = false;
-            let cubeYaw = -35;
-            let cubePitch = -25;
-            let cubeDragStart = null;
             let riverWidth = 0;
             let riverHeight = 0;
             let riverPlayerX = 0.5;
@@ -3806,152 +3630,6 @@
                 ctx.restore();
             }
 
-            function resetCube() {
-                cubelets = [];
-                for (let x = -1; x <= 1; x += 1) {
-                    for (let y = -1; y <= 1; y += 1) {
-                        for (let z = -1; z <= 1; z += 1) {
-                            const stickers = {};
-                            if (x === 1) stickers['1,0,0'] = cubeColors['1,0,0'];
-                            if (x === -1) stickers['-1,0,0'] = cubeColors['-1,0,0'];
-                            if (y === 1) stickers['0,1,0'] = cubeColors['0,1,0'];
-                            if (y === -1) stickers['0,-1,0'] = cubeColors['0,-1,0'];
-                            if (z === 1) stickers['0,0,1'] = cubeColors['0,0,1'];
-                            if (z === -1) stickers['0,0,-1'] = cubeColors['0,0,-1'];
-                            cubelets.push({ position: [x, y, z], stickers });
-                        }
-                    }
-                }
-                cubeMoves = 0;
-                cubeStartedAt = 0;
-                cubeStoppedAt = 0;
-                cubeSolved = true;
-                cubeMovesOutput.value = '0';
-                cubeMovesOutput.textContent = '0';
-                cubeTimeOutput.value = '00:00';
-                cubeTimeOutput.textContent = '00:00';
-                cubeHint.innerHTML = 'Turn faces to move stickers and mix colors.<br>Reset to return to the solved cube.';
-                renderCube();
-            }
-
-            function rotateVector(vector, axisIndex, quarterTurns) {
-                const axis = [0, 0, 0];
-                axis[axisIndex] = 1;
-                const cross = quarterTurns > 0
-                    ? [
-                        axis[1] * vector[2] - axis[2] * vector[1],
-                        axis[2] * vector[0] - axis[0] * vector[2],
-                        axis[0] * vector[1] - axis[1] * vector[0]
-                    ]
-                    : [
-                        vector[1] * axis[2] - vector[2] * axis[1],
-                        vector[2] * axis[0] - vector[0] * axis[2],
-                        vector[0] * axis[1] - vector[1] * axis[0]
-                    ];
-                const projection = vector[axisIndex];
-                return axis.map((component, index) => component * projection + cross[index]);
-            }
-
-            function turnCubeFace(face, reverse = cubeReverse, countMove = true) {
-                const faceInfo = cubeFaces[face];
-                if (!faceInfo) return;
-                const quarterTurns = (reverse ? 1 : -1) * faceInfo.sign;
-                cubelets.forEach((cubelet) => {
-                    if (cubelet.position[faceInfo.axis] !== faceInfo.sign) return;
-                    cubelet.position = rotateVector(cubelet.position, faceInfo.axis, quarterTurns);
-                    const rotatedStickers = {};
-                    Object.entries(cubelet.stickers).forEach(([normalKey, color]) => {
-                        const normal = normalKey.split(',').map(Number);
-                        const rotatedNormal = rotateVector(normal, faceInfo.axis, quarterTurns);
-                        rotatedStickers[rotatedNormal.join(',')] = color;
-                    });
-                    cubelet.stickers = rotatedStickers;
-                });
-                if (countMove) {
-                    if (cubeSolved || cubeStartedAt === 0) {
-                        cubeStartedAt = Date.now();
-                        cubeStoppedAt = 0;
-                        if (cubeSolved) cubeMoves = 0;
-                    }
-                    cubeMoves += 1;
-                    cubeMovesOutput.value = String(cubeMoves);
-                    cubeMovesOutput.textContent = cubeMovesOutput.value;
-                    cubeSolved = false;
-                    if (isCubeSolved()) {
-                        cubeSolved = true;
-                        cubeStoppedAt = Date.now();
-                        cubeHint.textContent = `Solved in ${cubeMoves} moves. Brilliant!`;
-                    }
-                }
-                renderCube();
-                updateCubeTime();
-            }
-
-            function isCubeSolved() {
-                return cubelets.every((cubelet) =>
-                    Object.entries(cubelet.stickers).every(([normal, color]) => cubeColors[normal] === color)
-                );
-            }
-
-            function renderCube() {
-                const unit = cubeStage.getBoundingClientRect().width / 3;
-                if (!unit) return;
-                const stickers = [];
-                cubelets.forEach((cubelet) => {
-                    Object.entries(cubelet.stickers).forEach(([normalKey, color]) => {
-                        const normal = normalKey.split(',').map(Number);
-                        const [nx, ny, nz] = normal;
-                        const [x, y, z] = cubelet.position;
-                        let faceRotation = '';
-                        if (nx === 1) faceRotation = ' rotateY(90deg)';
-                        else if (nx === -1) faceRotation = ' rotateY(-90deg)';
-                        // CSS y points down, opposite to the cube model's y axis.
-                        else if (ny === 1) faceRotation = ' rotateX(90deg)';
-                        else if (ny === -1) faceRotation = ' rotateX(-90deg)';
-                        else if (nz === -1) faceRotation = ' rotateY(180deg)';
-
-                        const sticker = document.createElement('span');
-                        sticker.className = 'cube-sticker';
-                        sticker.style.backgroundColor = color;
-                        sticker.style.transform =
-                            `translate3d(${(x + nx / 2) * unit}px, ${-(y + ny / 2) * unit}px, ${(z + nz / 2) * unit}px)` +
-                            faceRotation;
-                        stickers.push(sticker);
-                    });
-                });
-                cubeStage.replaceChildren(...stickers);
-                cubeStage.style.transform = `rotateX(${cubePitch}deg) rotateY(${cubeYaw}deg)`;
-            }
-
-            function updateCubeTime() {
-                const seconds = cubeStartedAt
-                    ? Math.floor(((cubeStoppedAt || Date.now()) - cubeStartedAt) / 1000)
-                    : 0;
-                const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-                cubeTimeOutput.value = time;
-                cubeTimeOutput.textContent = time;
-            }
-
-            function scrambleCube() {
-                let previousFace = '';
-                for (let index = 0; index < 22; index += 1) {
-                    const choices = Object.keys(cubeFaces).filter((face) => face !== previousFace);
-                    const face = choices[Math.floor(Math.random() * choices.length)];
-                    turnCubeFace(face, Math.random() < 0.5, false);
-                    previousFace = face;
-                }
-                cubeMoves = 0;
-                cubeStartedAt = 0;
-                cubeStoppedAt = 0;
-                cubeSolved = false;
-                cubeMovesOutput.value = '0';
-                cubeMovesOutput.textContent = '0';
-                cubeTimeOutput.value = '00:00';
-                cubeTimeOutput.textContent = '00:00';
-                cubeHint.innerHTML = 'Cube scrambled! Turn faces to solve it.<br>Reset to start over.';
-                renderCube();
-            }
-
             function getLocalDateKey(date = new Date()) {
                 const year = date.getFullYear();
                 const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -4230,7 +3908,6 @@
                 }
                 homeView.hidden = game !== null;
                 snakeView.classList.toggle('active', game === 'snake');
-                cubeView.classList.toggle('active', game === 'cube');
                 riverView.classList.toggle('active', game === 'river');
                 pianoView.classList.toggle('active', game === 'water-piano');
                 countryQuizView.classList.toggle('active', game === 'country-quiz');
@@ -4247,7 +3924,6 @@
                     }
                     resizeCanvas();
                 }
-                if (game === 'cube') renderCube();
                 if (game === 'river') {
                     resizeRiverCanvas();
                     if (riverPausedForNav) startRiverRun();
@@ -4885,11 +4561,6 @@
             pianoWater.addEventListener('pointercancel', endPianoPointer);
             pianoWater.addEventListener('lostpointercapture', endPianoPointer);
             pianoSoundButton.addEventListener('click', togglePianoSound);
-            document.querySelectorAll('.cube-turn-button').forEach((button) => {
-                button.addEventListener('click', () => turnCubeFace(button.dataset.face));
-            });
-            document.getElementById('cubeResetButton').addEventListener('click', resetCube);
-            document.getElementById('cubeScrambleButton').addEventListener('click', scrambleCube);
             riverPauseButton.addEventListener('click', () => {
                 if (riverRunning) pauseRiverRun();
                 else if (riverStarted && !riverEnded) startRiverRun();
@@ -4919,37 +4590,8 @@
                 button.addEventListener('pointercancel', release);
                 button.addEventListener('lostpointercapture', release);
             });
-            document.getElementById('cubeDirectionButton').addEventListener('click', (event) => {
-                cubeReverse = !cubeReverse;
-                event.currentTarget.textContent = cubeReverse ? '↺ COUNTER-CLOCKWISE' : '↻ CLOCKWISE';
-                document.querySelectorAll('.cube-turn-button span').forEach((arrow) => {
-                    arrow.textContent = cubeReverse ? '↺' : '↻';
-                });
-            });
-
-            cubeStageFrame.addEventListener('pointerdown', (event) => {
-                cubeDragStart = { x: event.clientX, y: event.clientY };
-                cubeStageFrame.setPointerCapture(event.pointerId);
-            });
-            cubeStageFrame.addEventListener('pointermove', (event) => {
-                if (!cubeDragStart) return;
-                const deltaX = event.clientX - cubeDragStart.x;
-                const deltaY = event.clientY - cubeDragStart.y;
-                cubeYaw += deltaX * 0.7;
-                cubePitch = Math.max(-80, Math.min(80, cubePitch - deltaY * 0.7));
-                cubeDragStart = { x: event.clientX, y: event.clientY };
-                cubeStage.style.transform = `rotateX(${cubePitch}deg) rotateY(${cubeYaw}deg)`;
-            });
-            cubeStageFrame.addEventListener('pointerup', () => {
-                cubeDragStart = null;
-            });
-            cubeStageFrame.addEventListener('pointercancel', () => {
-                cubeDragStart = null;
-            });
-
             window.addEventListener('resize', () => {
                 resizeCanvas();
-                renderCube();
                 resizeRiverCanvas();
                 resizePianoCanvas();
             });
@@ -4982,13 +4624,11 @@
             overlayCopy.textContent = 'Swipe to steer. Grab the fruit and avoid the walls.';
             overlayButton.textContent = 'START GAME';
             overlay.hidden = false;
-            resetCube();
             resizeCanvas();
             updateRiverSoundButton();
             resetRiverRun();
             updatePianoSoundButton();
             resizePianoCanvas();
-            window.setInterval(updateCubeTime, 250);
             window.requestAnimationFrame(frame);
         })();
     </script>
