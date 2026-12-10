@@ -1,14 +1,9 @@
-const CACHE_NAME = 'pocket-arcade-v38';
+const CACHE_NAME = 'pocket-arcade-v39';
 const APP_FILES = [
     './',
     './index.html',
     './manifest.json',
-    './icon.svg',
-    './src/data/countries.json',
-    './src/data/world-map.svg',
-    './src/data/flags.svg',
-    './src/data/COUNTRY_DATA_LICENSE.txt',
-    './src/data/ASSETS_LICENSE.txt'
+    './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
