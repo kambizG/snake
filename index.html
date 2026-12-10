@@ -364,51 +364,56 @@
 
         .game-list {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px;
+            gap: 9px;
         }
 
-        .media-category .game-list {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
+        .game-card,
         .media-card {
-            grid-template-columns: 76px minmax(0, 1fr);
-            align-items: center;
-        }
-
-        .media-card .game-icon {
-            aspect-ratio: 1;
-        }
-
-        .game-card {
             min-width: 0;
             display: grid;
             justify-items: start;
+            grid-template-columns: 64px minmax(0, 1fr);
+            align-items: center;
             gap: 12px;
-            padding: 14px;
+            padding: 10px 12px;
             border: 1px solid #344537;
-            border-radius: 18px;
+            border-radius: 14px;
             background: linear-gradient(155deg, #202d22, #172119);
+            color: #e6f4d7;
+            font: inherit;
             text-align: left;
-            cursor: pointer;
-            touch-action: manipulation;
+            overflow-wrap: anywhere;
             transition: transform 160ms ease, border-color 160ms ease;
         }
 
-        .game-card:hover {
-            transform: translateY(-3px);
-            border-color: #70895f;
+        .game-card {
+            width: 100%;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .game-card:focus-visible {
+            outline: 2px solid var(--lime);
+            outline-offset: 2px;
+        }
+
+        .media-placeholder {
+            cursor: default;
+        }
+
+        .media-placeholder:hover {
+            transform: none;
+            border-color: #344537;
         }
 
         .game-icon {
-            width: 100%;
-            aspect-ratio: 1.16;
+            width: 64px;
+            aspect-ratio: 1;
             display: grid;
             place-items: center;
             overflow: hidden;
             border: 1px solid #344537;
-            border-radius: 13px;
+            border-radius: 12px;
             background: radial-gradient(circle at 50% 40%, #30452f, #172119 72%);
         }
 
@@ -419,6 +424,7 @@
         }
 
         .game-card-copy {
+            min-width: 0;
             display: grid;
             gap: 5px;
         }
@@ -433,6 +439,15 @@
             color: var(--muted);
             font-size: 11px;
             line-height: 1.35;
+        }
+
+        .game-card:not(.media-card) {
+            border-radius: 14px;
+        }
+
+        .game-card:hover:not(.media-placeholder) {
+            transform: translateY(-2px);
+            border-color: #70895f;
         }
 
         .home-tagline {
@@ -921,71 +936,84 @@
                 <p class="home-copy">Games and media, all in one place.</p>
             </div>
             <div class="home-categories">
+                <section class="home-category" aria-labelledby="mediaCategoryTitle">
+                    <h3 class="home-category-title" id="mediaCategoryTitle">Media</h3>
+                    <div class="game-list">
+                        <button class="game-card media-card" type="button" data-open-game="movies">
+                            <span class="game-icon" aria-hidden="true">
+                                <svg viewBox="0 0 120 100" fill="none">
+                                    <rect x="17" y="20" width="86" height="60" rx="8" fill="#172119" stroke="#71c3c0" stroke-width="4"/>
+                                    <path d="m51 36 27 14-27 14z" fill="#b7f36b"/>
+                                    <path d="M25 14h12v12H25zm24 0h12v12H49zm24 0h12v12H73zm-48 60h12v12H25zm24 0h12v12H49zm24 0h12v12H73z" fill="#f3cf76"/>
+                                </svg>
+                            </span>
+                            <span class="game-card-copy">
+                                <span class="game-card-title">Movies</span>
+                                <span class="game-card-description">Stream from your library</span>
+                            </span>
+                        </button>
+                        <div class="game-card media-card media-placeholder" aria-disabled="true">
+                            <span class="game-icon" aria-hidden="true">
+                                <svg viewBox="0 0 120 100" fill="none">
+                                    <rect x="18" y="18" width="84" height="64" rx="8" stroke="#71c3c0" stroke-width="4"/>
+                                    <circle cx="43" cy="39" r="8" fill="#f3cf76"/>
+                                    <path d="m25 73 24-23 15 14 12-11 19 20z" fill="#b7f36b"/>
+                                </svg>
+                            </span>
+                            <span class="game-card-copy">
+                                <span class="game-card-title">Photos</span>
+                                <span class="game-card-description">Coming soon</span>
+                            </span>
+                        </div>
+                    </div>
+                </section>
                 <section class="home-category" aria-labelledby="gamesCategoryTitle">
                     <h3 class="home-category-title" id="gamesCategoryTitle">Games</h3>
                     <div class="game-list">
-                    <button class="game-card" type="button" data-open-game="snake">
-                        <span class="game-icon" aria-hidden="true">
-                            <svg viewBox="0 0 120 100" fill="none">
-                                <path d="M25 29h25v21h24V29h22v21H74v21H50v-21H25z" fill="#b7f36b" stroke="#101812" stroke-width="5" stroke-linejoin="round"/>
-                                <circle cx="87" cy="38" r="3" fill="#20311b"/>
-                                <circle cx="44" cy="80" r="8" fill="#ff806b"/>
-                                <path d="M20 17v66M12 25h16M12 75h16" stroke="#77956a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-                            </svg>
-                        </span>
-                        <span class="game-card-copy">
-                            <span class="game-card-title">Snake</span>
-                            <span class="game-card-description">Classic retro arcade</span>
-                        </span>
-                    </button>
-                    <button class="game-card" type="button" data-open-game="river">
-                        <span class="game-icon" aria-hidden="true">
-                            <svg viewBox="0 0 120 100" fill="none">
-                                <path d="M5 0c31 19 29 36 4 50 30 18 29 35 1 50h105c-24-17-25-34 0-50-24-17-25-34 0-50z" fill="#287c86"/>
-                                <path d="M47 61 60 34l13 27-13 9z" fill="#f3cf76" stroke="#101812" stroke-width="4" stroke-linejoin="round"/>
-                                <path d="m60 34 8 24-8-4-8 4z" fill="#ff806b"/>
-                                <path d="M16 28h13v13H16zm74 32h14v14H90z" fill="#ff806b" stroke="#101812" stroke-width="3"/>
-                                <path d="M15 5h4v17h-4zm79 74h4v16h-4z" fill="#c6a463"/>
-                            </svg>
-                        </span>
-                        <span class="game-card-copy">
-                            <span class="game-card-title">River Run</span>
-                            <span class="game-card-description">Dodge, shoot, refuel</span>
-                        </span>
-                    </button>
-                    <button class="game-card" type="button" data-open-game="water-piano">
-                        <span class="game-icon" aria-hidden="true">
-                            <svg viewBox="0 0 120 100" fill="none">
-                                <path d="M4 35c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 53c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 71c14-13 25 13 39 0s25 13 39 0 24 13 34 0" stroke="#71c3c0" stroke-width="5" stroke-linecap="round"/>
-                                <circle cx="34" cy="27" r="13" fill="#c8f2df" fill-opacity=".72"/>
-                                <circle cx="34" cy="27" r="6" fill="#287c86"/>
-                                <circle cx="86" cy="22" r="7" fill="#f3cf76"/>
-                                <path d="M86 10v12" stroke="#f3cf76" stroke-width="3"/>
-                            </svg>
-                        </span>
-                        <span class="game-card-copy">
-                            <span class="game-card-title">Water Piano</span>
-                            <span class="game-card-description">Play notes on the water</span>
-                        </span>
-                    </button>
-                    </div>
-                </section>
-                <section class="home-category media-category" aria-labelledby="mediaCategoryTitle">
-                    <h3 class="home-category-title" id="mediaCategoryTitle">Media</h3>
-                    <div class="game-list">
-                    <button class="game-card media-card" type="button" data-open-game="movies">
-                        <span class="game-icon" aria-hidden="true">
-                            <svg viewBox="0 0 120 100" fill="none">
-                                <rect x="17" y="20" width="86" height="60" rx="8" fill="#172119" stroke="#71c3c0" stroke-width="4"/>
-                                <path d="m51 36 27 14-27 14z" fill="#b7f36b"/>
-                                <path d="M25 14h12v12H25zm24 0h12v12H49zm24 0h12v12H73zm-48 60h12v12H25zm24 0h12v12H49zm24 0h12v12H73z" fill="#f3cf76"/>
-                            </svg>
-                        </span>
-                        <span class="game-card-copy">
-                            <span class="game-card-title">Movies</span>
-                            <span class="game-card-description">Stream from your library</span>
-                        </span>
-                    </button>
+                        <button class="game-card" type="button" data-open-game="snake">
+                            <span class="game-icon" aria-hidden="true">
+                                <svg viewBox="0 0 120 100" fill="none">
+                                    <path d="M25 29h25v21h24V29h22v21H74v21H50v-21H25z" fill="#b7f36b" stroke="#101812" stroke-width="5" stroke-linejoin="round"/>
+                                    <circle cx="87" cy="38" r="3" fill="#20311b"/>
+                                    <circle cx="44" cy="80" r="8" fill="#ff806b"/>
+                                    <path d="M20 17v66M12 25h16M12 75h16" stroke="#77956a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                                </svg>
+                            </span>
+                            <span class="game-card-copy">
+                                <span class="game-card-title">Snake</span>
+                                <span class="game-card-description">Classic retro arcade</span>
+                            </span>
+                        </button>
+                        <button class="game-card" type="button" data-open-game="river">
+                            <span class="game-icon" aria-hidden="true">
+                                <svg viewBox="0 0 120 100" fill="none">
+                                    <path d="M5 0c31 19 29 36 4 50 30 18 29 35 1 50h105c-24-17-25-34 0-50-24-17-25-34 0-50z" fill="#287c86"/>
+                                    <path d="M47 61 60 34l13 27-13 9z" fill="#f3cf76" stroke="#101812" stroke-width="4" stroke-linejoin="round"/>
+                                    <path d="m60 34 8 24-8-4-8 4z" fill="#ff806b"/>
+                                    <path d="M16 28h13v13H16zm74 32h14v14H90z" fill="#ff806b" stroke="#101812" stroke-width="3"/>
+                                    <path d="M15 5h4v17h-4zm79 74h4v16h-4z" fill="#c6a463"/>
+                                </svg>
+                            </span>
+                            <span class="game-card-copy">
+                                <span class="game-card-title">River Run</span>
+                                <span class="game-card-description">Dodge, shoot, refuel</span>
+                            </span>
+                        </button>
+                        <button class="game-card" type="button" data-open-game="water-piano">
+                            <span class="game-icon" aria-hidden="true">
+                                <svg viewBox="0 0 120 100" fill="none">
+                                    <path d="M4 35c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 53c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 71c14-13 25 13 39 0s25 13 39 0 24 13 34 0" stroke="#71c3c0" stroke-width="5" stroke-linecap="round"/>
+                                    <circle cx="34" cy="27" r="13" fill="#c8f2df" fill-opacity=".72"/>
+                                    <circle cx="34" cy="27" r="6" fill="#287c86"/>
+                                    <circle cx="86" cy="22" r="7" fill="#f3cf76"/>
+                                    <path d="M86 10v12" stroke="#f3cf76" stroke-width="3"/>
+                                </svg>
+                            </span>
+                            <span class="game-card-copy">
+                                <span class="game-card-title">Water Piano</span>
+                                <span class="game-card-description">Play notes on the water</span>
+                            </span>
+                        </button>
                     </div>
                 </section>
             </div>
@@ -1184,6 +1212,11 @@
             let selectedMovieSubtitleUrl = null;
             const movieExtensions = new Set(['mp4', 'm4v', 'mov', 'mkv', 'webm', 'ogv', 'ogg']);
             const imageExtensions = new Set(['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
+            const movieTitleNoise = new Set([
+                '1080p', '2160p', '720p', '480p', '4k', 'aac', 'avc', 'bdrip',
+                'bluray', 'brrip', 'dts', 'dvdrip', 'h264', 'h265', 'hdr',
+                'hdr10', 'hevc', 'proper', 'repack', 'web', 'webrip', 'x264', 'x265'
+            ]);
             let riverWidth = 0;
             let riverHeight = 0;
             let riverPlayerX = 0.5;
@@ -2584,33 +2617,67 @@
                         return (extensionIndex > 0 ? name.slice(0, extensionIndex) : name).toLowerCase();
                     }
 
+                    function getTitleTokens(path) {
+                        return getFileStem(path)
+                            .replace(/\b(19|20)\d{2}\b/g, ' ')
+                            .toLowerCase()
+                            .split(/[^a-z0-9]+/)
+                            .filter((token) => token && !movieTitleNoise.has(token));
+                    }
+
+                    function getTitleMatchScore(firstTokens, secondTokens) {
+                        if (!firstTokens.length || !secondTokens.length) return 0;
+                        const secondTokenSet = new Set(secondTokens);
+                        const overlap = new Set(firstTokens.filter((token) => secondTokenSet.has(token)));
+                        return overlap.size / Math.max(firstTokens.length, secondTokenSet.size);
+                    }
+
+                    function findMovieThumbnail(moviePath, directory) {
+                        const movieTokens = getTitleTokens(moviePath);
+                        const directoryTokens = getTitleTokens(directory.name);
+                        let bestImage = null;
+                        let bestScore = 0;
+                        directory.images.forEach((imagePath) => {
+                            const imageTokens = getTitleTokens(imagePath);
+                            const score = Math.max(
+                                getTitleMatchScore(movieTokens, imageTokens),
+                                getTitleMatchScore(directoryTokens, imageTokens)
+                            );
+                            if (score > bestScore) {
+                                bestImage = imagePath;
+                                bestScore = score;
+                            }
+                        });
+                        if (bestScore >= 0.5) return bestImage;
+                        return directory.images.length === 1 ? directory.images[0] : null;
+                    }
+
                     function createMovieButton(path, thumbnailPath) {
                         const button = document.createElement('button');
                         button.className = 'movie-item';
                         button.type = 'button';
                         button.title = path;
+                        const image = document.createElement('img');
+                        image.className = 'movie-thumbnail';
+                        image.alt = '';
+                        image.loading = 'lazy';
+                        const defaultPoster = 'data:image/svg+xml,' + encodeURIComponent(
+                            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220">' +
+                            '<rect width="160" height="220" fill="#19251b"/>' +
+                            '<rect x="17" y="17" width="126" height="186" rx="10" fill="#202d22" stroke="#40563b" stroke-width="2"/>' +
+                            '<path d="M66 78v64l48-32z" fill="#b7f36b"/>' +
+                            '</svg>'
+                        );
+                        image.addEventListener('error', () => {
+                            image.src = defaultPoster;
+                        }, { once: true });
                         if (thumbnailPath) {
-                            const image = document.createElement('img');
-                            image.className = 'movie-thumbnail';
-                            image.alt = '';
-                            image.loading = 'lazy';
                             const encodedPath = thumbnailPath.split('/').map(encodeURIComponent).join('/');
                             image.src = new URL(`/movies/${encodedPath}`, location.origin).href;
-                            image.addEventListener('error', () => {
-                                const fallback = document.createElement('span');
-                                fallback.className = 'movie-thumbnail-placeholder';
-                                fallback.setAttribute('aria-hidden', 'true');
-                                fallback.textContent = '▶';
-                                image.replaceWith(fallback);
-                            }, { once: true });
-                            button.append(image);
                         } else {
-                            const fallback = document.createElement('span');
-                            fallback.className = 'movie-thumbnail-placeholder';
-                            fallback.setAttribute('aria-hidden', 'true');
-                            fallback.textContent = '▶';
-                            button.append(fallback);
+                            image.src = defaultPoster;
                         }
+                        button.append(image);
                         const title = document.createElement('span');
                         title.className = 'movie-item-title';
                         title.textContent = path.split('/').pop().replace(/\.[^.]+$/, '');
@@ -2625,22 +2692,13 @@
                     }
 
                     function renderDirectoryContents(directory, container) {
-                        const thumbnailsByName = new Map();
-                        directory.images.forEach((imagePath) => {
-                            if (!thumbnailsByName.has(getFileStem(imagePath))) {
-                                thumbnailsByName.set(getFileStem(imagePath), imagePath);
-                            }
-                        });
                         directory.movies
                             .sort((left, right) =>
                                 left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' })
                             )
-                            .forEach((path) => {
-                                const fileName = path.split('/').pop();
-                                const thumbnailPath = thumbnailsByName.get(getFileStem(path)) ||
-                                    thumbnailsByName.get(fileName.toLowerCase());
-                                container.append(createMovieButton(path, thumbnailPath));
-                            });
+                            .forEach((path) => container.append(
+                                createMovieButton(path, findMovieThumbnail(path, directory))
+                            ));
 
                         directory.children
                             .filter((child) => countMovies(child) > 0)
