@@ -342,6 +342,8 @@
         }
 
         .game-list {
+            max-height: min(65vh, 640px);
+            overflow-y: auto;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 13px;
@@ -401,6 +403,11 @@
             line-height: 1.35;
         }
 
+        .feelings-card-emoji {
+            font-size: clamp(46px, 13vw, 64px);
+            line-height: 1;
+        }
+
         .home-tagline {
             margin: 0;
             color: #667565;
@@ -417,6 +424,191 @@
 
         .game-view.active {
             display: flex;
+        }
+
+        .little-days-view {
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .little-days-panel {
+            display: grid;
+            gap: 12px;
+            padding: 2px 3px 8px 0;
+        }
+
+        .little-days-hero,
+        .little-days-section {
+            border: 1px solid #29382b;
+            border-radius: 16px;
+            background: rgba(26, 37, 28, 0.88);
+        }
+
+        .little-days-hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px;
+        }
+
+        .kid-portrait {
+            position: relative;
+            width: 82px;
+            height: 82px;
+            flex: 0 0 82px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #40563b;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, #354b37, #172119 75%);
+            font-size: 48px;
+        }
+
+        .kid-mood-emoji {
+            position: absolute;
+            right: -4px;
+            bottom: -3px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #101812;
+            border-radius: 50%;
+            background: #d7e5cd;
+            font-size: 20px;
+        }
+
+        .kid-summary {
+            min-width: 0;
+            display: grid;
+            gap: 5px;
+        }
+
+        .kid-name {
+            margin: 0;
+            color: #e6f4d7;
+            font-size: clamp(21px, 6vw, 28px);
+            overflow-wrap: anywhere;
+        }
+
+        .kid-mood-label,
+        .kid-last-checkin,
+        .little-days-note,
+        .little-days-empty,
+        .little-days-entry-note {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .little-days-section {
+            display: grid;
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .little-days-section h3 {
+            margin: 0;
+            color: #d7e5cd;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+        }
+
+        .little-days-form {
+            display: grid;
+            gap: 10px;
+        }
+
+        .little-days-form label {
+            display: grid;
+            gap: 6px;
+            color: #d7e5cd;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .little-days-section input,
+        .little-days-section select,
+        .little-days-section textarea {
+            width: 100%;
+            min-height: 42px;
+            border: 1px solid #354537;
+            border-radius: 10px;
+            padding: 9px 11px;
+            background: #111a13;
+            color: #e6f4d7;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .little-days-form textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .little-days-section input:focus-visible,
+        .little-days-section select:focus-visible,
+        .little-days-section textarea:focus-visible,
+        .little-days-section button:focus-visible {
+            outline: 2px solid var(--lime);
+            outline-offset: 2px;
+        }
+
+        .little-days-form [hidden] {
+            display: none;
+        }
+
+        .little-days-inline {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 10px;
+        }
+
+        .little-days-inline .small-button {
+            min-height: 42px;
+        }
+
+        .little-days-submit {
+            width: 100%;
+        }
+
+        .little-days-status {
+            min-height: 16px;
+            margin: 0;
+            color: var(--lime);
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .little-days-history {
+            display: grid;
+            gap: 9px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .little-days-entry {
+            display: grid;
+            gap: 4px;
+            padding-top: 9px;
+            border-top: 1px solid #29382b;
+        }
+
+        .little-days-entry-heading {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #d7e5cd;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .little-days-entry-note {
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
         }
 
         .movies-view {
@@ -707,6 +899,19 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .river-health {
+            min-width: 54px;
+            display: grid;
+            gap: 5px;
+        }
+
+        .river-health-value {
+            color: #ff806b;
+            font-size: 14px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
         .fuel-track {
             height: 7px;
             overflow: hidden;
@@ -714,13 +919,25 @@
             background: #101812;
         }
 
-        .fuel-track span {
+        .fuel-track span,
+        .health-track span {
             display: block;
             width: 100%;
             height: 100%;
             border-radius: inherit;
             background: #b7f36b;
             transition: width 120ms linear, background-color 120ms linear;
+        }
+
+        .health-track {
+            height: 7px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #101812;
+        }
+
+        .health-track span {
+            background: #ff806b;
         }
 
         .river-board {
@@ -743,8 +960,8 @@
 
         .river-controls {
             display: grid;
-            grid-template-columns: 1fr 1.2fr 1fr;
-            gap: 10px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
         }
 
         .river-control-button {
@@ -773,6 +990,34 @@
             transform: translateY(1px);
             filter: brightness(1.2);
             background-color: #344a37;
+        }
+
+        @media (max-width: 430px) {
+            .little-days-inline {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .river-hud {
+                gap: 7px;
+                padding-inline: 8px;
+            }
+
+            .river-stat {
+                min-width: 0;
+            }
+
+            .river-fuel {
+                min-width: 64px;
+            }
+
+            .river-health {
+                min-width: 42px;
+            }
+
+            .river-hud .small-button {
+                min-width: 34px;
+                padding-inline: 5px;
+            }
         }
 
         .piano-view {
@@ -1229,6 +1474,15 @@
                         <span class="game-card-description">Stream from your library</span>
                     </span>
                 </button>
+                <button class="game-card" type="button" data-open-game="little-days">
+                    <span class="game-icon" aria-hidden="true">
+                        <span class="feelings-card-emoji">🧒</span>
+                    </span>
+                    <span class="game-card-copy">
+                        <span class="game-card-title">Little Days</span>
+                        <span class="game-card-description">Meet your kid and share how the day went</span>
+                    </span>
+                </button>
             </div>
             <p class="home-tagline">PICK A GAME AND PLAY</p>
         </section>
@@ -1314,23 +1568,40 @@
                     </div>
                     <div class="fuel-track"><span id="riverFuelBar"></span></div>
                 </div>
+                <div class="river-health" aria-label="Hull integrity">
+                    <div class="river-stat">
+                        <span class="score-label">HULL</span>
+                        <output class="river-health-value" id="riverHealthValue">5/5</output>
+                    </div>
+                    <div class="health-track"><span id="riverHealthBar"></span></div>
+                </div>
+                <div class="river-stat">
+                    <span class="score-label">LEVEL</span>
+                    <output class="cube-stat-value" id="riverLevelOutput">1</output>
+                </div>
+                <div class="river-stat">
+                    <span class="score-label">WEAPON</span>
+                    <output class="cube-stat-value" id="riverWeaponOutput">LV 1</output>
+                </div>
                 <button class="small-button river-sound-button" id="riverSoundButton" type="button" aria-label="Mute River Run sound" aria-pressed="true">🔊</button>
                 <button class="small-button" id="riverPauseButton" type="button" aria-label="Pause River Run">Ⅱ</button>
             </div>
-            <div class="river-board" id="riverBoard" aria-label="River Run game board">
-                <canvas id="riverCanvas" aria-label="Steer your boat downriver, avoid hazards, shoot targets, and collect fuel."></canvas>
+            <div class="river-board" id="riverBoard" aria-label="River Run game board with endless levels and commander battles">
+                <canvas id="riverCanvas" aria-label="Steer your boat, dodge enemy fire and river hazards, destroy ships and commanders, and collect scarce fuel."></canvas>
                 <div class="board-overlay river-overlay" id="riverOverlay">
                     <h2 class="overlay-title" id="riverOverlayTitle">RIVER RUN</h2>
-                    <p class="overlay-copy" id="riverOverlayCopy">Steer through the river, avoid the banks, shoot hazards, and collect fuel.</p>
+                    <p class="overlay-copy" id="riverOverlayCopy">Survive each 30-35 second level, then defeat its battleship commander. The river narrows, and enemy ships get stronger as you advance.</p>
                     <button class="primary-button" id="riverOverlayButton" type="button">START RUN</button>
                 </div>
             </div>
             <div class="river-controls" aria-label="Boat controls">
                 <button class="river-control-button" id="riverLeftButton" type="button" aria-label="Steer left">←</button>
+                <button class="river-control-button" id="riverUpButton" type="button" aria-label="Move forward">↑</button>
                 <button class="river-control-button river-fire-button" id="riverFireButton" type="button" aria-label="Fire">FIRE</button>
+                <button class="river-control-button" id="riverDownButton" type="button" aria-label="Move backward">↓</button>
                 <button class="river-control-button" id="riverRightButton" type="button" aria-label="Steer right">→</button>
             </div>
-            <p class="cube-hint">Hold left or right to steer. Hold FIRE to shoot.<br>Collect fuel and avoid the riverbanks.</p>
+            <p class="cube-hint">Hold left or right to steer; hold FIRE to shoot.<br>Riverbanks, rocks, boats and enemy fire damage your 5-point hull. Flashing means temporary protection.</p>
         </section>
 
         <section class="game-view piano-view" id="pianoView" aria-label="Water Piano">
@@ -1391,6 +1662,110 @@
                 <div class="movies-list" id="moviesList" aria-label="Available movies"></div>
             </div>
         </section>
+
+        <section class="game-view little-days-view" id="littleDaysView" aria-label="Little Days virtual kid game">
+            <div class="little-days-panel">
+                <section class="little-days-hero" aria-label="Your kid's status">
+                    <div class="kid-portrait" aria-hidden="true">
+                        <span id="kidCharacterEmoji">🧒</span>
+                        <span class="kid-mood-emoji" id="kidMoodEmoji">🙂</span>
+                    </div>
+                    <div class="kid-summary">
+                        <span class="score-label">YOUR KID</span>
+                        <h2 class="kid-name" id="kidNameOutput">Sunny</h2>
+                        <p class="kid-mood-label" id="kidMoodLabel">No check-in yet today.</p>
+                        <p class="kid-last-checkin" id="kidLastCheckIn">Tell your kid about your day.</p>
+                    </div>
+                </section>
+
+                <section class="little-days-section" aria-labelledby="kidProfileTitle">
+                    <h3 id="kidProfileTitle">PLAYER CHARACTERS</h3>
+                    <div class="little-days-inline">
+                        <label for="kidPlayerSelect">
+                            Choose a player
+                            <select id="kidPlayerSelect" name="player">
+                            </select>
+                        </label>
+                        <button class="small-button" id="kidAddPlayerButton" type="button">＋ NEW PLAYER</button>
+                    </div>
+                    <form class="little-days-form" id="kidProfileForm">
+                        <div class="little-days-inline">
+                            <label for="kidNameInput">
+                                Kid's name
+                                <input id="kidNameInput" name="kidName" type="text" maxlength="18" required autocomplete="off">
+                            </label>
+                            <label for="kidCharacterSelect">
+                                Character
+                                <select id="kidCharacterSelect" name="kidCharacter">
+                                    <option value="🧒">Child</option>
+                                    <option value="👧">Child with pigtails</option>
+                                    <option value="👦">Child with short hair</option>
+                                    <option value="🧒🏻">Child, light skin</option>
+                                    <option value="🧒🏽">Child, medium skin</option>
+                                    <option value="🧒🏿">Child, dark skin</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button class="small-button" type="submit">SAVE CHARACTER</button>
+                    </form>
+                </section>
+
+                <section class="little-days-section" aria-labelledby="kidCheckInTitle">
+                    <h3 id="kidCheckInTitle">HOW DID TODAY GO?</h3>
+                    <p class="little-days-note">Share a little about your day, then choose how your kid feels. There are no wrong answers.</p>
+                    <form class="little-days-form" id="kidCheckInForm">
+                        <label for="kidDayNote">
+                            What did you do today?
+                            <textarea id="kidDayNote" name="dayNote" maxlength="500" required placeholder="A small moment from your day is enough…"></textarea>
+                        </label>
+                        <label for="kidFeelingSelect">
+                            How is your kid feeling?
+                            <select id="kidFeelingSelect" name="feeling" required>
+                                <option value="" data-emoji="🙂" selected disabled>Choose a feeling…</option>
+                                <option value="happy" data-emoji="🙂">Happy</option>
+                                <option value="joyful" data-emoji="😄">Joyful</option>
+                                <option value="sad" data-emoji="😔">Sad</option>
+                                <option value="crying" data-emoji="😭">Crying</option>
+                                <option value="angry" data-emoji="😠">Angry</option>
+                                <option value="frustrated" data-emoji="😤">Frustrated</option>
+                                <option value="shy" data-emoji="🫣">Shy</option>
+                                <option value="anxious" data-emoji="😟">Anxious</option>
+                                <option value="worried" data-emoji="😰">Worried</option>
+                                <option value="calm" data-emoji="😌">Calm</option>
+                                <option value="excited" data-emoji="🤩">Excited</option>
+                                <option value="curious" data-emoji="🤔">Curious</option>
+                                <option value="confused" data-emoji="😕">Confused</option>
+                                <option value="bored" data-emoji="😑">Bored</option>
+                                <option value="tired" data-emoji="😴">Tired</option>
+                                <option value="lonely" data-emoji="🥺">Lonely</option>
+                                <option value="proud" data-emoji="😊">Proud</option>
+                                <option value="grateful" data-emoji="🥰">Grateful</option>
+                                <option value="embarrassed" data-emoji="😳">Embarrassed</option>
+                                <option value="playful" data-emoji="😜">Playful</option>
+                                <option value="hopeful" data-emoji="🥹">Hopeful</option>
+                                <option value="surprised" data-emoji="😮">Surprised</option>
+                                <option value="mixed" data-emoji="🫠">Mixed feelings</option>
+                                <option value="other" data-emoji="💭">Something else…</option>
+                            </select>
+                        </label>
+                        <label for="kidCustomFeeling" id="kidCustomFeelingLabel" hidden>
+                            Name that feeling
+                            <input id="kidCustomFeeling" name="customFeeling" type="text" maxlength="30" autocomplete="off">
+                        </label>
+                        <p class="little-days-note" id="kidFeelingPreview" aria-live="polite">Choose a feeling to preview your kid's mood.</p>
+                        <button class="primary-button little-days-submit" type="submit">SAVE TODAY'S CHECK-IN</button>
+                    </form>
+                    <p class="little-days-status" id="kidStatusMessage" role="status" aria-live="polite"></p>
+                    <p class="little-days-note">Your check-ins stay in this browser on this device; they aren't sent anywhere.</p>
+                </section>
+
+                <section class="little-days-section" aria-labelledby="kidHistoryTitle">
+                    <h3 id="kidHistoryTitle">RECENT DAYS</h3>
+                    <p class="little-days-empty" id="kidHistoryEmpty">Your check-ins will appear here.</p>
+                    <ul class="little-days-history" id="kidHistory"></ul>
+                </section>
+            </div>
+        </section>
     </main>
 
     <script>
@@ -1445,6 +1820,10 @@
             const riverScoreOutput = document.getElementById('riverScore');
             const riverFuelOutput = document.getElementById('riverFuelValue');
             const riverFuelBar = document.getElementById('riverFuelBar');
+            const riverHealthOutput = document.getElementById('riverHealthValue');
+            const riverHealthBar = document.getElementById('riverHealthBar');
+            const riverLevelOutput = document.getElementById('riverLevelOutput');
+            const riverWeaponOutput = document.getElementById('riverWeaponOutput');
             const riverOverlay = document.getElementById('riverOverlay');
             const riverOverlayTitle = document.getElementById('riverOverlayTitle');
             const riverOverlayCopy = document.getElementById('riverOverlayCopy');
@@ -1458,6 +1837,26 @@
             const pianoSoundButton = document.getElementById('pianoSoundButton');
             const countryQuizView = document.getElementById('countryQuizView');
             const moviesView = document.getElementById('moviesView');
+            const littleDaysView = document.getElementById('littleDaysView');
+            const kidProfileForm = document.getElementById('kidProfileForm');
+            const kidPlayerSelect = document.getElementById('kidPlayerSelect');
+            const kidAddPlayerButton = document.getElementById('kidAddPlayerButton');
+            const kidNameInput = document.getElementById('kidNameInput');
+            const kidNameOutput = document.getElementById('kidNameOutput');
+            const kidCharacterSelect = document.getElementById('kidCharacterSelect');
+            const kidCharacterEmoji = document.getElementById('kidCharacterEmoji');
+            const kidMoodEmoji = document.getElementById('kidMoodEmoji');
+            const kidMoodLabel = document.getElementById('kidMoodLabel');
+            const kidLastCheckIn = document.getElementById('kidLastCheckIn');
+            const kidCheckInForm = document.getElementById('kidCheckInForm');
+            const kidDayNote = document.getElementById('kidDayNote');
+            const kidFeelingSelect = document.getElementById('kidFeelingSelect');
+            const kidCustomFeelingLabel = document.getElementById('kidCustomFeelingLabel');
+            const kidCustomFeeling = document.getElementById('kidCustomFeeling');
+            const kidFeelingPreview = document.getElementById('kidFeelingPreview');
+            const kidStatusMessage = document.getElementById('kidStatusMessage');
+            const kidHistory = document.getElementById('kidHistory');
+            const kidHistoryEmpty = document.getElementById('kidHistoryEmpty');
             const moviesStatus = document.getElementById('moviesStatus');
             const moviesList = document.getElementById('moviesList');
             const moviesPlayer = document.getElementById('moviesPlayer');
@@ -1508,6 +1907,18 @@
             let quizMapAnimationCancel = null;
             let quizQuestionToken = 0;
             let moviesLoaded = false;
+            const littleDaysStorageKey = 'pocket-little-days-v2';
+            const defaultLittleDaysProfile = {
+                id: 'player-1',
+                name: 'Sunny',
+                character: '🧒',
+                checkIns: []
+            };
+            let littleDaysState = {
+                activeProfileId: defaultLittleDaysProfile.id,
+                profiles: [{ ...defaultLittleDaysProfile, checkIns: [] }]
+            };
+            let littleDaysStorageWarning = '';
             let moviesLoading = false;
             let movieNames = [];
             let movieSubtitleUrl = null;
@@ -1543,12 +1954,25 @@
             let riverWidth = 0;
             let riverHeight = 0;
             let riverPlayerX = 0.5;
+            let riverPlayerYPosition = 0.78;
             let riverDistance = 0;
             let riverScore = 0;
             let riverBonusScore = 0;
             let riverFuel = 100;
+            let riverPlayerHealth = 5;
+            let riverPlayerMaxHealth = 5;
+            let riverDamageCooldown = 0;
+            let riverLevel = 1;
+            let riverLevelElapsed = 0;
+            let riverLevelDuration = 30;
             let riverObjects = [];
             let riverShots = [];
+            let riverEnemyShots = [];
+            let riverBossShots = [];
+            let riverBoss = null;
+            let riverBombs = 5;
+            let riverBombBlast = null;
+            let riverShipKills = 0;
             let riverNextSpawn = 0;
             let riverShotCooldown = 0;
             let riverRunning = false;
@@ -1560,7 +1984,7 @@
             let riverAudioContext = null;
             let riverAmbientGain = null;
             let riverEngineGain = null;
-            const riverInput = { left: false, right: false, fire: false };
+            const riverInput = { left: false, right: false, up: false, down: false, fire: false };
             const pianoWhiteNotes = [0, 2, 4, 5, 7, 9, 11];
             const pianoNoteNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
             const pianoBlackAfter = new Set([0, 1, 3, 4, 5]);
@@ -2613,7 +3037,33 @@
             }
 
             function riverPlayerY() {
-                return riverHeight * 0.78;
+                return riverHeight * riverPlayerYPosition;
+            }
+
+            function nextRiverLevelDuration() {
+                return 30 + Math.floor(Math.random() * 6);
+            }
+
+            function riverWeaponProfile() {
+                const level = riverLevel + Math.floor(riverShipKills / 3);
+                return {
+                    level,
+                    bulletCount: Math.min(7, level),
+                    damage: 2 + Math.floor((level - 1) / 4),
+                    cooldown: Math.max(
+                        0.19,
+                        0.3 - Math.floor((level - 1) / 4) * 0.02
+                    )
+                };
+            }
+
+            function riverWeaponAngles(bulletCount) {
+                if (bulletCount === 1) return [0];
+                const angleStep = Math.min(0.14, 0.64 / (bulletCount - 1));
+                return Array.from(
+                    { length: bulletCount },
+                    (_, index) => (index - (bulletCount - 1) / 2) * angleStep
+                );
             }
 
             function riverBoundsAt(distance) {
@@ -2622,9 +3072,12 @@
                     Math.sin(distance * 0.0032) * 0.16 +
                     Math.sin(distance * 0.00115 + 1.7) * 0.085
                 );
-                const halfWidth = riverWidth * (
+                const baseHalfWidth = riverWidth * (
                     0.31 + Math.sin(distance * 0.0018 + 0.5) * 0.055
                 );
+                const minimumHalfWidth = riverWidth * Math.max(0.15, 0.185 - Math.min(0.035, (riverLevel - 1) * 0.001));
+                const pinch = Math.max(0, Math.sin(distance * 0.00075)) ** 3;
+                const halfWidth = baseHalfWidth - (baseHalfWidth - minimumHalfWidth) * pinch;
                 return { left: center - halfWidth, right: center + halfWidth, center };
             }
 
@@ -2632,6 +3085,10 @@
                 const bounds = riverBoard.getBoundingClientRect();
                 if (!bounds.width || !bounds.height) return;
                 const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+                if (riverBoss && riverWidth && riverHeight) {
+                    riverBoss.x = riverBoss.x / riverWidth * bounds.width;
+                    riverBoss.y = riverBoss.y / riverHeight * bounds.height;
+                }
                 riverWidth = bounds.width;
                 riverHeight = bounds.height;
                 riverCanvas.width = Math.round(riverWidth * pixelRatio);
@@ -2648,16 +3105,39 @@
                 riverFuelOutput.textContent = riverFuelOutput.value;
                 riverFuelBar.style.width = `${displayedFuel}%`;
                 riverFuelBar.style.backgroundColor = displayedFuel < 25 ? '#ff806b' : '#b7f36b';
+                riverHealthOutput.value = `${riverPlayerHealth}/${riverPlayerMaxHealth}`;
+                riverHealthOutput.textContent = riverHealthOutput.value;
+                riverHealthBar.style.width = `${riverPlayerHealth / riverPlayerMaxHealth * 100}%`;
+                riverHealthBar.style.backgroundColor = riverPlayerHealth <= 2 ? '#ff554f' : '#ff806b';
+                const weaponLevel = riverWeaponProfile().level;
+                const secondsLeft = Math.max(0, Math.ceil(riverLevelDuration - riverLevelElapsed));
+                const timeLeft = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
+                riverLevelOutput.value = riverBoss ? `BOSS ${riverLevel}` : `${riverLevel} · ${timeLeft}`;
+                riverLevelOutput.textContent = riverLevelOutput.value;
+                riverWeaponOutput.value = `LV ${weaponLevel}`;
+                riverWeaponOutput.textContent = riverWeaponOutput.value;
             }
 
             function resetRiverRun() {
                 riverPlayerX = riverWidth ? riverBoundsAt(0).center / riverWidth : 0.5;
+                riverPlayerYPosition = 0.78;
                 riverDistance = 0;
                 riverScore = 0;
                 riverBonusScore = 0;
                 riverFuel = 100;
+                riverPlayerHealth = riverPlayerMaxHealth;
+                riverDamageCooldown = 0;
+                riverLevel = 1;
+                riverLevelElapsed = 0;
+                riverLevelDuration = nextRiverLevelDuration();
                 riverObjects = [];
                 riverShots = [];
+                riverEnemyShots = [];
+                riverBossShots = [];
+                riverBoss = null;
+                riverBombs = 5;
+                riverBombBlast = null;
+                riverShipKills = 0;
                 riverNextSpawn = riverHeight + 80;
                 riverShotCooldown = 0;
                 riverRunning = false;
@@ -2666,9 +3146,11 @@
                 riverPreviousFrame = 0;
                 riverInput.left = false;
                 riverInput.right = false;
+                riverInput.up = false;
+                riverInput.down = false;
                 riverInput.fire = false;
                 riverOverlayTitle.textContent = 'RIVER RUN';
-                riverOverlayCopy.textContent = 'Steer through the river, avoid the banks, shoot hazards, and collect fuel.';
+                riverOverlayCopy.textContent = 'Survive each 30-35 second level, then defeat its battleship commander. The river narrows, and enemy ships get stronger as you advance.';
                 riverOverlayButton.textContent = 'START RUN';
                 riverPauseButton.disabled = true;
                 riverPauseButton.textContent = 'Ⅱ';
@@ -2707,6 +3189,8 @@
                 riverRunning = false;
                 riverInput.left = false;
                 riverInput.right = false;
+                riverInput.up = false;
+                riverInput.down = false;
                 riverInput.fire = false;
                 document.querySelectorAll('.river-control-button').forEach((button) => button.classList.remove('pressed'));
                 setRiverAmbience();
@@ -2723,10 +3207,13 @@
             }
 
             function endRiverRun(message) {
+                if (riverEnded) return;
                 riverRunning = false;
                 riverEnded = true;
                 riverInput.left = false;
                 riverInput.right = false;
+                riverInput.up = false;
+                riverInput.down = false;
                 riverInput.fire = false;
                 setRiverAmbience();
                 playRiverSound('hit');
@@ -2740,94 +3227,357 @@
                 document.querySelectorAll('.river-control-button').forEach((button) => button.classList.remove('pressed'));
             }
 
+            function damageRiverPlayer(message) {
+                if (riverDamageCooldown > 0 || riverEnded) return false;
+                riverPlayerHealth = Math.max(0, riverPlayerHealth - 1);
+                riverDamageCooldown = 0.9;
+                playRiverSound('hit');
+                if (riverPlayerHealth === 0) endRiverRun(message);
+                updateRiverHud();
+                return true;
+            }
+
+            function rewardRiverShipKill(score) {
+                riverShipKills += 1;
+                riverBonusScore += score;
+                riverScore += score;
+                if (riverShipKills % 3 === 0 && riverPlayerHealth < riverPlayerMaxHealth) {
+                    riverPlayerHealth += 1;
+                    playRiverSound('fuel');
+                }
+            }
+
+            function useRiverBomb() {
+                if (!riverRunning || riverBombs <= 0) return;
+                riverBombs -= 1;
+                riverEnemyShots = [];
+                riverBossShots = [];
+                riverShots = [];
+                riverBombBlast = { age: 0 };
+
+                if (riverBoss) {
+                    defeatRiverBoss();
+                } else {
+                    riverObjects.forEach((object) => {
+                        if (object.type === 'battleship') rewardRiverShipKill(300);
+                        else if (object.type === 'target') rewardRiverShipKill(100);
+                    });
+                    riverObjects = riverObjects.filter((object) => object.type === 'fuel');
+                }
+                playRiverSound('hit');
+                updateRiverHud();
+            }
+
             function spawnRiverObject() {
                 const roll = Math.random();
-                const type = roll < 0.19 ? 'fuel' : roll < 0.47 ? 'target' : 'rock';
-                riverObjects.push({
+                const battleshipChance = 0.15 + Math.min(0.2, (riverLevel - 1) * 0.008);
+                const type = roll < 0.09 ? 'fuel'
+                    : roll < 0.09 + battleshipChance ? 'battleship'
+                        : roll < 0.38 + Math.min(0.12, (riverLevel - 1) * 0.005) ? 'target' : 'rock';
+                const object = {
                     type,
                     distance: riverNextSpawn,
                     lane: (Math.random() * 1.3) - 0.65,
                     phase: Math.random() * Math.PI * 2
-                });
-                riverNextSpawn += 155 + Math.random() * 95;
+                };
+                if (type === 'battleship') {
+                    object.health = 3 + Math.floor((riverLevel - 1) / 2);
+                    object.maxHealth = object.health;
+                    object.fireCooldown = (1.3 + Math.random() * 0.8) / (1 + (riverLevel - 1) * 0.025);
+                }
+                riverObjects.push(object);
+                riverNextSpawn += Math.max(65, (115 + Math.random() * 75) / (1 + (riverLevel - 1) * 0.025));
             }
 
             function riverObjectPosition(object) {
                 const bounds = riverBoundsAt(object.distance);
                 const laneWidth = (bounds.right - bounds.left) * 0.34;
+                const movement = object.type === 'battleship' || object.type === 'target'
+                    ? Math.sin(riverDistance * 0.005 + object.phase) * 0.2
+                    : 0;
                 return {
-                    x: bounds.center + object.lane * laneWidth,
+                    x: bounds.center + (object.lane + movement) * laneWidth,
                     y: riverPlayerY() - (object.distance - riverDistance),
                     bounds
                 };
             }
 
+            function startRiverBoss() {
+                const weapon = riverWeaponProfile();
+                const playerDamagePerSecond = weapon.bulletCount * weapon.damage / weapon.cooldown;
+                const targetFightSeconds = 7 + Math.min(18, riverLevel * 0.8);
+                const health = Math.ceil(playerDamagePerSecond * targetFightSeconds);
+                riverBoss = {
+                    x: riverBoundsAt(riverDistance).center,
+                    y: riverHeight * 0.22,
+                    vx: 50 + riverLevel * 2,
+                    vy: 18 + riverLevel,
+                    health,
+                    maxHealth: health,
+                    fireCooldown: 1.1,
+                    phase: Math.random() * Math.PI * 2
+                };
+                riverObjects = [];
+                riverShots = [];
+                riverEnemyShots = [];
+                riverBossShots = [];
+                riverPlayerYPosition = 0.78;
+            }
+
+            function defeatRiverBoss() {
+                riverBoss = null;
+                riverBossShots = [];
+                riverLevel += 1;
+                riverBonusScore += 1200 * (riverLevel - 1);
+                riverScore += 1200 * (riverLevel - 1);
+                riverFuel = Math.min(100, riverFuel + 25);
+                riverLevelElapsed = 0;
+                riverLevelDuration = nextRiverLevelDuration();
+                riverPlayerHealth = Math.min(riverPlayerMaxHealth, riverPlayerHealth + 1);
+                riverPlayerYPosition = 0.78;
+                riverShotCooldown = 0.4;
+                playRiverSound('fuel');
+            }
+
+            function updateRiverBoss(delta) {
+                const boss = riverBoss;
+                if (!boss) return;
+                const bounds = riverBoundsAt(riverDistance);
+                const minX = bounds.left + 38;
+                const maxX = bounds.right - 38;
+                boss.x += boss.vx * delta;
+                if (boss.x < minX || boss.x > maxX) {
+                    boss.x = Math.max(minX, Math.min(maxX, boss.x));
+                    boss.vx *= -1;
+                }
+
+                const playerY = riverPlayerY();
+                const minBossY = riverHeight * 0.12;
+                const maxBossY = playerY - 92;
+                boss.y += boss.vy * delta;
+                if (boss.y < minBossY || boss.y > maxBossY) {
+                    boss.y = Math.max(minBossY, Math.min(maxBossY, boss.y));
+                    boss.vy *= -1;
+                }
+
+                const steering = Number(riverInput.right) - Number(riverInput.left);
+                const throttle = Number(riverInput.down) - Number(riverInput.up);
+                riverPlayerX += steering * delta * (0.42 + riverLevel * 0.002);
+                riverPlayerYPosition += throttle * delta * 0.36;
+                const playerBounds = riverBoundsAt(riverDistance);
+                const playerMinX = (playerBounds.left + 14) / riverWidth;
+                const playerMaxX = (playerBounds.right - 14) / riverWidth;
+                riverPlayerX = Math.max(playerMinX, Math.min(playerMaxX, riverPlayerX));
+                const minimumPlayerY = (boss.y + 92) / riverHeight;
+                riverPlayerYPosition = Math.max(minimumPlayerY, Math.min(0.9, riverPlayerYPosition));
+
+                const weapon = riverWeaponProfile();
+                if (riverInput.fire && riverShotCooldown === 0) {
+                    riverWeaponAngles(weapon.bulletCount).forEach((angle) => {
+                        const speed = 400;
+                        riverShots.push({
+                            x: riverPlayerX * riverWidth,
+                            y: riverPlayerY() - 20,
+                            vx: Math.sin(angle) * speed,
+                            vy: -Math.cos(angle) * speed,
+                            damage: weapon.damage
+                        });
+                    });
+                    riverShotCooldown = weapon.cooldown;
+                    playRiverSound('shot');
+                }
+
+                riverShots.forEach((shot) => {
+                    shot.x += shot.vx * delta;
+                    shot.y += shot.vy * delta;
+                });
+                riverShots = riverShots.filter((shot) => {
+                    if (riverBoss &&
+                        ((shot.x - riverBoss.x) / 38) ** 2 + ((shot.y - riverBoss.y) / 29) ** 2 <= 1) {
+                        riverBoss.health -= shot.damage;
+                        if (riverBoss.health <= 0) defeatRiverBoss();
+                        return false;
+                    }
+                    return shot.y > -30 && shot.x > -20 && shot.x < riverWidth + 20;
+                });
+                if (!riverBoss) return;
+
+                boss.fireCooldown -= delta;
+                if (boss.fireCooldown <= 0) {
+                    const targetX = riverPlayerX * riverWidth;
+                    const targetY = riverPlayerY();
+                    const dx = targetX - boss.x;
+                    const dy = targetY - boss.y;
+                    const length = Math.hypot(dx, dy) || 1;
+                    const baseX = dx / length;
+                    const baseY = dy / length;
+                    const projectileCount = Math.min(7, 1 + Math.floor((riverLevel - 1) / 2));
+                    const spread = 0.14;
+                    const speed = 180 + riverLevel * 7;
+                    for (let index = 0; index < projectileCount; index += 1) {
+                        const angle = (index - (projectileCount - 1) / 2) * spread;
+                        const cosine = Math.cos(angle);
+                        const sine = Math.sin(angle);
+                        riverBossShots.push({
+                            x: boss.x,
+                            y: boss.y + 28,
+                            vx: (baseX * cosine - baseY * sine) * speed,
+                            vy: (baseX * sine + baseY * cosine) * speed,
+                            radius: 5 + Math.min(4, riverLevel * 0.15)
+                        });
+                    }
+                    boss.fireCooldown = Math.max(0.55, 1.3 / (1 + (riverLevel - 1) * 0.035));
+                }
+
+                riverBossShots.forEach((shot) => {
+                    shot.x += shot.vx * delta;
+                    shot.y += shot.vy * delta;
+                });
+                const playerX = riverPlayerX * riverWidth;
+                riverBossShots = riverBossShots.filter((shot) => {
+                    if (!riverRunning) return false;
+                    if (Math.hypot(shot.x - playerX, shot.y - riverPlayerY()) < shot.radius + 13) {
+                        damageRiverPlayer('Your hull was destroyed by the commander ship');
+                        return false;
+                    }
+                    return shot.x > -20 && shot.x < riverWidth + 20 && shot.y < riverHeight + 20;
+                });
+            }
+
             function updateRiver(deltaSeconds) {
                 if (!riverRunning || !riverWidth || !riverHeight) return;
                 const delta = Math.min(deltaSeconds, 0.05);
-                const scrollSpeed = 155;
-                riverDistance += scrollSpeed * delta;
-                riverFuel = Math.max(0, riverFuel - delta * 1.15);
+                if (riverBombBlast) {
+                    riverBombBlast.age += delta;
+                    if (riverBombBlast.age >= 0.7) riverBombBlast = null;
+                }
+                riverDamageCooldown = Math.max(0, riverDamageCooldown - delta);
+                riverFuel = Math.max(0, riverFuel - delta * (1.15 + (riverLevel - 1) * 0.01));
                 riverScore = Math.floor(riverDistance / 14) + riverBonusScore;
                 riverShotCooldown = Math.max(0, riverShotCooldown - delta);
 
-                while (riverNextSpawn < riverDistance + riverHeight + 40) spawnRiverObject();
+                if (riverBoss) {
+                    updateRiverBoss(delta);
+                } else {
+                    riverLevelElapsed += delta;
+                    const scrollSpeed = 155 + (riverLevel - 1) * 2.5;
+                    riverDistance += scrollSpeed * delta;
+                    while (riverNextSpawn < riverDistance + riverHeight + 40) spawnRiverObject();
 
-                const steering = Number(riverInput.right) - Number(riverInput.left);
-                riverPlayerX += steering * delta * 0.4;
-                const playerX = riverPlayerX * riverWidth;
-                const playerBounds = riverBoundsAt(riverDistance);
-                if (playerX < playerBounds.left + 12 || playerX > playerBounds.right - 12) {
-                    endRiverRun('You hit the riverbank');
-                    updateRiverHud();
-                    return;
-                }
+                    const steering = Number(riverInput.right) - Number(riverInput.left);
+                    riverPlayerX += steering * delta * 0.4;
+                    const playerBounds = riverBoundsAt(riverDistance);
+                    const minimumX = (playerBounds.left + 12) / riverWidth;
+                    const maximumX = (playerBounds.right - 12) / riverWidth;
+                    if (riverPlayerX < minimumX || riverPlayerX > maximumX) {
+                        riverPlayerX = Math.max(minimumX, Math.min(maximumX, riverPlayerX));
+                        damageRiverPlayer('Your hull was destroyed against the riverbank');
+                        if (riverEnded) return;
+                    }
+                    const playerX = riverPlayerX * riverWidth;
 
-                if (riverInput.fire && riverShotCooldown === 0) {
-                    riverShots.push({ x: riverPlayerX, distance: riverDistance + 24 });
-                    riverShotCooldown = 0.28;
-                    playRiverSound('shot');
-                }
-                riverShots.forEach((shot) => {
-                    shot.distance += 380 * delta;
-                });
-
-                riverShots = riverShots.filter((shot) => {
-                    let hit = false;
-                    riverObjects.forEach((object) => {
-                        if (object.type !== 'target') return;
-                        const position = riverObjectPosition(object);
-                        const shotY = riverPlayerY() - (shot.distance - riverDistance);
-                        const shotX = shot.x * riverWidth;
-                        if (Math.abs(position.y - shotY) < 18 && Math.abs(position.x - shotX) < 24) {
-                            object.type = 'destroyed';
-                            hit = true;
-                            riverBonusScore += 60;
-                            riverScore += 60;
-                        }
+                    const weapon = riverWeaponProfile();
+                    if (riverInput.fire && riverShotCooldown === 0) {
+                        riverWeaponAngles(weapon.bulletCount).forEach((angle) => {
+                            const speed = 400;
+                            riverShots.push({
+                                x: playerX,
+                                y: riverPlayerY() - 20,
+                                vx: Math.sin(angle) * speed,
+                                vy: -Math.cos(angle) * speed,
+                                damage: weapon.damage
+                            });
+                        });
+                        riverShotCooldown = weapon.cooldown;
+                        playRiverSound('shot');
+                    }
+                    riverShots.forEach((shot) => {
+                        shot.x += shot.vx * delta;
+                        shot.y += shot.vy * delta;
                     });
-                    return !hit && shot.distance < riverDistance + riverHeight + 40;
-                });
 
-                riverObjects = riverObjects.filter((object) => {
-                    if (!riverRunning) return true;
-                    if (object.type === 'destroyed') return false;
-                    const position = riverObjectPosition(object);
-                    if (Math.abs(position.y - riverPlayerY()) < 23 &&
-                        Math.abs(position.x - playerX) < (object.type === 'fuel' ? 23 : 21)) {
-                        if (object.type === 'fuel') {
-                            riverFuel = Math.min(100, riverFuel + 38);
-                            riverBonusScore += 120;
-                            riverScore += 120;
-                            playRiverSound('fuel');
+                    riverShots = riverShots.filter((shot) => {
+                        const hitObject = riverObjects.find((object) => {
+                            if (object.type !== 'target' && object.type !== 'battleship') return false;
+                            const position = riverObjectPosition(object);
+                            return Math.abs(position.y - shot.y) < 18 && Math.abs(position.x - shot.x) < 24;
+                        });
+                        if (hitObject) {
+                            if (hitObject.type === 'battleship') {
+                                hitObject.health -= shot.damage;
+                                if (hitObject.health <= 0) {
+                                    hitObject.type = 'destroyed';
+                                    rewardRiverShipKill(300);
+                                }
+                            } else {
+                                hitObject.type = 'destroyed';
+                                rewardRiverShipKill(100);
+                            }
                             return false;
                         }
-                        endRiverRun(object.type === 'target' ? 'You collided with a patrol boat' : 'You hit a river hazard');
-                        return true;
-                    }
-                    return position.y < riverHeight + 45;
-                });
+                        return shot.y > -30 && shot.x > -20 && shot.x < riverWidth + 20;
+                    });
 
+                    riverObjects.forEach((object) => {
+                        if (object.type !== 'battleship') return;
+                        const position = riverObjectPosition(object);
+                        if (position.y < -10 || position.y > riverHeight * 0.72) return;
+                        object.fireCooldown -= delta;
+                        if (object.fireCooldown <= 0) {
+                            const projectileCount = Math.min(5, 1 + Math.floor((riverLevel - 1) / 3));
+                            for (let index = 0; index < projectileCount; index += 1) {
+                                const spread = (index - (projectileCount - 1) / 2) * 0.1;
+                                riverEnemyShots.push({
+                                    x: position.x / riverWidth,
+                                    targetX: Math.max(0.05, Math.min(0.95, riverPlayerX + spread)),
+                                    distance: object.distance,
+                                    speed: 240 + riverLevel * 9
+                                });
+                            }
+                            object.fireCooldown = Math.max(
+                                0.65,
+                                (1.3 + Math.random() * 0.8) / (1 + (riverLevel - 1) * 0.025)
+                            );
+                        }
+                    });
+
+                    riverEnemyShots.forEach((shot) => {
+                        shot.distance -= shot.speed * delta;
+                        shot.x += (shot.targetX - shot.x) * delta * (0.8 + (riverLevel - 1) * 0.01);
+                    });
+                    riverEnemyShots = riverEnemyShots.filter((shot) => {
+                        const shotY = riverPlayerY() - (shot.distance - riverDistance);
+                        if (Math.abs(shotY - riverPlayerY()) < 16 &&
+                            Math.abs(shot.x * riverWidth - playerX) < 18) {
+                            damageRiverPlayer('Your hull was destroyed by enemy fire');
+                            return false;
+                        }
+                        return shotY < riverHeight + 30;
+                    });
+
+                    riverObjects = riverObjects.filter((object) => {
+                        if (!riverRunning) return true;
+                        if (object.type === 'destroyed') return false;
+                        const position = riverObjectPosition(object);
+                        if (Math.abs(position.y - riverPlayerY()) < 23 &&
+                            Math.abs(position.x - playerX) < (object.type === 'fuel' ? 23 : 21)) {
+                            if (object.type === 'fuel') {
+                                riverFuel = Math.min(100, riverFuel + 30);
+                                riverBonusScore += 120;
+                                riverScore += 120;
+                                playRiverSound('fuel');
+                                return false;
+                            }
+                            damageRiverPlayer(object.type === 'target' || object.type === 'battleship'
+                                ? 'Your hull was destroyed in a collision with an enemy boat'
+                                : 'Your hull was destroyed by a river hazard');
+                            return false;
+                        }
+                        return position.y < riverHeight + 45;
+                    });
+
+                    if (riverLevelElapsed >= riverLevelDuration) startRiverBoss();
+                }
                 if (riverFuel <= 0) {
                     endRiverRun('You ran out of fuel');
                 }
@@ -2884,14 +3634,72 @@
 
                 riverObjects.forEach((object) => drawRiverObject(ctx, object));
                 riverShots.forEach((shot) => {
+                    const x = shot.x;
+                    const y = shot.y;
+                    ctx.fillStyle = '#ffe27a';
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(Math.atan2(shot.vy, shot.vx) + Math.PI / 2);
+                    ctx.fillRect(-2, -11, 4, 12);
+                    ctx.fillStyle = '#fff5c3';
+                    ctx.fillRect(-1, -10, 2, 7);
+                    ctx.restore();
+                });
+                riverEnemyShots.forEach((shot) => {
                     const x = shot.x * riverWidth;
                     const y = riverPlayerY() - (shot.distance - riverDistance);
-                    ctx.fillStyle = '#ffe27a';
-                    ctx.fillRect(x - 2, y - 11, 4, 12);
-                    ctx.fillStyle = '#fff5c3';
-                    ctx.fillRect(x - 1, y - 10, 2, 7);
+                    ctx.fillStyle = '#ff806b';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffe3a3';
+                    ctx.fillRect(x - 1, y - 7, 2, 5);
                 });
+                riverBossShots.forEach((shot) => {
+                    ctx.fillStyle = '#ff4f63';
+                    ctx.beginPath();
+                    ctx.arc(shot.x, shot.y, shot.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffd8a1';
+                    ctx.beginPath();
+                    ctx.arc(shot.x, shot.y, Math.max(2, shot.radius * 0.4), 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                if (riverBombBlast) {
+                    const progress = riverBombBlast.age / 0.7;
+                    const radius = Math.hypot(riverWidth, riverHeight) * progress;
+                    ctx.save();
+                    ctx.globalAlpha = (1 - progress) * 0.55;
+                    ctx.fillStyle = '#ffd36e';
+                    ctx.beginPath();
+                    ctx.arc(riverWidth / 2, riverHeight / 2, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1 - progress;
+                    ctx.strokeStyle = '#fff2b0';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(riverWidth / 2, riverHeight / 2, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.globalAlpha = riverDamageCooldown > 0 && Math.floor(riverDamageCooldown * 12) % 2 === 0
+                    ? 0.4
+                    : 1;
                 drawRiverBoat(ctx, riverPlayerX * riverWidth, riverPlayerY());
+                ctx.globalAlpha = 1;
+                if (riverBoss) drawRiverBoss(ctx, riverBoss);
+                if (riverBoss) {
+                    ctx.fillStyle = 'rgba(16, 24, 18, 0.82)';
+                    ctx.fillRect(riverWidth * 0.16, 12, riverWidth * 0.68, 28);
+                    ctx.fillStyle = '#fff0d0';
+                    ctx.font = 'bold 12px ui-monospace, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`LEVEL ${riverLevel} COMMANDER`, riverWidth / 2, 24);
+                    ctx.fillStyle = '#392a2d';
+                    ctx.fillRect(riverWidth * 0.2, 31, riverWidth * 0.6, 4);
+                    ctx.fillStyle = '#ff806b';
+                    ctx.fillRect(riverWidth * 0.2, 31, riverWidth * 0.6 * Math.max(0, riverBoss.health / riverBoss.maxHealth), 4);
+                }
             }
 
             function drawRiverObject(ctx, object) {
@@ -2908,6 +3716,25 @@
                     ctx.font = 'bold 9px ui-monospace, monospace';
                     ctx.textAlign = 'center';
                     ctx.fillText('FUEL', x, y + 9);
+                } else if (object.type === 'battleship') {
+                    ctx.fillStyle = '#344454';
+                    ctx.beginPath();
+                    ctx.moveTo(x - 22, y - 10);
+                    ctx.lineTo(x + 22, y - 10);
+                    ctx.lineTo(x + 17, y + 13);
+                    ctx.lineTo(x - 17, y + 13);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#d95f4c';
+                    ctx.fillRect(x - 4, y - 8, 8, 17);
+                    ctx.fillStyle = '#e6d7b4';
+                    ctx.fillRect(x - 9, y - 15, 18, 7);
+                    ctx.fillStyle = '#f7eed2';
+                    ctx.fillRect(x - 2, y - 19, 4, 5);
+                    ctx.fillStyle = '#ff806b';
+                    ctx.fillRect(x - 22, y + 16, 44 * Math.max(0, object.health) / object.maxHealth, 3);
+                    ctx.strokeStyle = '#f3cf76';
+                    ctx.strokeRect(x - 22, y + 16, 44, 3);
                 } else if (object.type === 'target') {
                     ctx.fillStyle = '#d95f4c';
                     ctx.beginPath();
@@ -2931,6 +3758,29 @@
                     ctx.fillStyle = '#9b927c';
                     ctx.fillRect(x - 5, y - 7, 8, 3);
                 }
+            }
+
+            function drawRiverBoss(ctx, boss) {
+                ctx.save();
+                ctx.translate(boss.x, boss.y);
+                ctx.fillStyle = '#382f3e';
+                ctx.beginPath();
+                ctx.moveTo(-38, -18);
+                ctx.lineTo(38, -18);
+                ctx.lineTo(31, 16);
+                ctx.lineTo(0, 29);
+                ctx.lineTo(-31, 16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#bd4b55';
+                ctx.fillRect(-25, -10, 50, 20);
+                ctx.fillStyle = '#f2d69a';
+                ctx.fillRect(-13, -24, 26, 15);
+                ctx.fillStyle = '#fff0d0';
+                ctx.fillRect(-5, -31, 10, 8);
+                ctx.fillStyle = '#ff806b';
+                ctx.fillRect(-5, 0, 10, 10);
+                ctx.restore();
             }
 
             function drawRiverBoat(ctx, x, y) {
@@ -3102,6 +3952,261 @@
                 renderCube();
             }
 
+            function getLocalDateKey(date = new Date()) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            function loadLittleDaysState() {
+                const stored = localStorage.getItem(littleDaysStorageKey);
+                if (!stored) return;
+
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (
+                        !parsed ||
+                        typeof parsed !== 'object' ||
+                        typeof parsed.activeProfileId !== 'string' ||
+                        !Array.isArray(parsed.profiles)
+                    ) {
+                        throw new TypeError('Saved Little Days data has an invalid shape.');
+                    }
+
+                    const profiles = parsed.profiles.map((profile) => {
+                        if (
+                            !profile ||
+                            typeof profile.id !== 'string' ||
+                            typeof profile.name !== 'string' ||
+                            typeof profile.character !== 'string' ||
+                            !Array.isArray(profile.checkIns)
+                        ) {
+                            throw new TypeError('A saved Little Days player has an invalid shape.');
+                        }
+                        return {
+                            id: profile.id,
+                            name: profile.name.trim().slice(0, 18) || defaultLittleDaysProfile.name,
+                            character: profile.character || defaultLittleDaysProfile.character,
+                            checkIns: profile.checkIns.filter((entry) =>
+                                entry &&
+                                typeof entry.date === 'string' &&
+                                typeof entry.feeling === 'string' &&
+                                typeof entry.label === 'string' &&
+                                typeof entry.emoji === 'string' &&
+                                typeof entry.note === 'string'
+                            ).slice(0, 30)
+                        };
+                    });
+                    if (profiles.length === 0) {
+                        throw new TypeError('Saved Little Days data has no player characters.');
+                    }
+                    littleDaysState = {
+                        activeProfileId: profiles.some((profile) => profile.id === parsed.activeProfileId)
+                            ? parsed.activeProfileId
+                            : profiles[0].id,
+                        profiles
+                    };
+                } catch (error) {
+                    console.error('Could not read the saved Little Days character:', error);
+                    littleDaysStorageWarning = 'Saved character data could not be read. Saving a new character will replace it.';
+                }
+            }
+
+            function getActiveLittleDaysProfile() {
+                return littleDaysState.profiles.find((profile) =>
+                    profile.id === littleDaysState.activeProfileId
+                ) || littleDaysState.profiles[0];
+            }
+
+            function saveLittleDaysState() {
+                try {
+                    localStorage.setItem(littleDaysStorageKey, JSON.stringify(littleDaysState));
+                    littleDaysStorageWarning = '';
+                    return true;
+                } catch (error) {
+                    console.error('Could not save the Little Days character:', error);
+                    littleDaysStorageWarning = 'Could not save in this browser. Check your browser storage settings.';
+                    kidStatusMessage.textContent = littleDaysStorageWarning;
+                    return false;
+                }
+            }
+
+            function getFeelingLabel() {
+                if (!kidFeelingSelect.value) return '';
+                if (kidFeelingSelect.value === 'other') return kidCustomFeeling.value.trim();
+                return kidFeelingSelect.selectedOptions[0]?.textContent || '';
+            }
+
+            function getFeelingEmoji() {
+                return kidFeelingSelect.selectedOptions[0]?.dataset.emoji || '🙂';
+            }
+
+            function renderLittleDays() {
+                const today = getLocalDateKey();
+                const profile = getActiveLittleDaysProfile();
+                const todayCheckIn = profile.checkIns.find((entry) => entry.date === today);
+
+                kidPlayerSelect.replaceChildren();
+                littleDaysState.profiles.forEach((player) => {
+                    const option = document.createElement('option');
+                    option.value = player.id;
+                    option.textContent = player.name;
+                    kidPlayerSelect.append(option);
+                });
+                kidPlayerSelect.value = profile.id;
+                kidNameInput.value = profile.name;
+                kidNameOutput.textContent = profile.name;
+                kidCharacterSelect.value = profile.character;
+                kidCharacterEmoji.textContent = profile.character;
+                kidMoodEmoji.textContent = todayCheckIn?.emoji || '🙂';
+                kidMoodLabel.textContent = todayCheckIn
+                    ? `Feeling ${todayCheckIn.label.toLowerCase()} today`
+                    : 'No check-in yet today.';
+                kidLastCheckIn.textContent = todayCheckIn
+                    ? 'Your kid is here with you.'
+                    : 'Tell your kid about your day.';
+                kidStatusMessage.textContent = littleDaysStorageWarning;
+
+                kidHistory.replaceChildren();
+                kidHistoryEmpty.hidden = profile.checkIns.length > 0;
+                profile.checkIns
+                    .slice()
+                    .sort((first, second) => second.date.localeCompare(first.date))
+                    .slice(0, 7)
+                    .forEach((entry) => {
+                        const item = document.createElement('li');
+                        item.className = 'little-days-entry';
+                        const heading = document.createElement('div');
+                        heading.className = 'little-days-entry-heading';
+                        const date = document.createElement('time');
+                        date.dateTime = entry.date;
+                        date.textContent = entry.date === today
+                            ? 'Today'
+                            : new Date(`${entry.date}T12:00:00`).toLocaleDateString(undefined, {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric'
+                            });
+                        const feeling = document.createElement('span');
+                        feeling.textContent = `${entry.emoji} ${entry.label}`;
+                        heading.append(date, feeling);
+                        const note = document.createElement('p');
+                        note.className = 'little-days-entry-note';
+                        note.textContent = entry.note;
+                        item.append(heading, note);
+                        kidHistory.append(item);
+                    });
+            }
+
+            function updateLittleDaysFeelingPreview() {
+                const customFeelingSelected = kidFeelingSelect.value === 'other';
+                kidCustomFeelingLabel.hidden = !customFeelingSelected;
+                kidCustomFeeling.required = customFeelingSelected;
+                if (kidFeelingSelect.value) {
+                    kidMoodEmoji.textContent = getFeelingEmoji();
+                } else {
+                    const todayCheckIn = getActiveLittleDaysProfile().checkIns.find((entry) =>
+                        entry.date === getLocalDateKey()
+                    );
+                    kidMoodEmoji.textContent = todayCheckIn?.emoji || '🙂';
+                }
+                const feeling = getFeelingLabel();
+                kidFeelingPreview.textContent = feeling
+                    ? `${getFeelingEmoji()} Selected: ${feeling}`
+                    : 'Choose a feeling to preview your kid’s mood.';
+            }
+
+            function initializeLittleDays() {
+                try {
+                    loadLittleDaysState();
+                } catch (error) {
+                    console.error('Could not access Little Days browser storage:', error);
+                    littleDaysStorageWarning = 'Browser storage is unavailable. Your character and check-ins may not be saved.';
+                }
+                renderLittleDays();
+                updateLittleDaysFeelingPreview();
+
+                kidPlayerSelect.addEventListener('change', () => {
+                    littleDaysState.activeProfileId = kidPlayerSelect.value;
+                    saveLittleDaysState();
+                    kidCheckInForm.reset();
+                    kidCustomFeeling.value = '';
+                    renderLittleDays();
+                    updateLittleDaysFeelingPreview();
+                });
+
+                kidAddPlayerButton.addEventListener('click', () => {
+                    const profile = {
+                        id: `player-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                        name: 'New Kid',
+                        character: defaultLittleDaysProfile.character,
+                        checkIns: []
+                    };
+                    littleDaysState.profiles.push(profile);
+                    littleDaysState.activeProfileId = profile.id;
+                    const saved = saveLittleDaysState();
+                    kidCheckInForm.reset();
+                    kidCustomFeeling.value = '';
+                    renderLittleDays();
+                    kidNameInput.focus();
+                    kidNameInput.select();
+                    if (saved) {
+                        kidStatusMessage.textContent = 'New player character created. Give them a name.';
+                    }
+                });
+
+                kidProfileForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const name = kidNameInput.value.trim();
+                    if (!name) {
+                        kidStatusMessage.textContent = 'Give your kid a name first.';
+                        kidNameInput.focus();
+                        return;
+                    }
+                    const profile = getActiveLittleDaysProfile();
+                    profile.name = name;
+                    profile.character = kidCharacterSelect.value;
+                    if (saveLittleDaysState()) {
+                        renderLittleDays();
+                        kidStatusMessage.textContent = 'Character saved in this browser.';
+                    }
+                });
+
+                kidFeelingSelect.addEventListener('change', updateLittleDaysFeelingPreview);
+                kidCustomFeeling.addEventListener('input', updateLittleDaysFeelingPreview);
+                kidCheckInForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const note = kidDayNote.value.trim();
+                    const label = getFeelingLabel();
+                    if (!note || !kidFeelingSelect.value || !label) {
+                        kidStatusMessage.textContent = 'Add a note and choose a feeling before saving.';
+                        return;
+                    }
+
+                    const today = getLocalDateKey();
+                    const entry = {
+                        date: today,
+                        feeling: kidFeelingSelect.value,
+                        label: label.slice(0, 30),
+                        emoji: getFeelingEmoji(),
+                        note: note.slice(0, 500)
+                    };
+                    const profile = getActiveLittleDaysProfile();
+                    profile.checkIns = [
+                        entry,
+                        ...profile.checkIns.filter((existing) => existing.date !== today)
+                    ].slice(0, 30);
+
+                    if (saveLittleDaysState()) {
+                        kidDayNote.value = '';
+                        renderLittleDays();
+                        updateLittleDaysFeelingPreview();
+                        kidStatusMessage.textContent = 'Today’s check-in is saved. Thanks for sharing.';
+                    }
+                });
+            }
+
             function showGame(game) {
                 if (snakeView.classList.contains('active') && game !== 'snake' && running) {
                     running = false;
@@ -3130,6 +4235,7 @@
                 pianoView.classList.toggle('active', game === 'water-piano');
                 countryQuizView.classList.toggle('active', game === 'country-quiz');
                 moviesView.classList.toggle('active', game === 'movies');
+                littleDaysView.classList.toggle('active', game === 'little-days');
                 app.classList.toggle('game-mode', game !== null);
                 app.classList.toggle('home-mode', game === null);
 
@@ -3699,8 +4805,17 @@
                     } else if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') {
                         riverInput.right = true;
                         event.preventDefault();
+                    } else if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
+                        riverInput.up = true;
+                        event.preventDefault();
+                    } else if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') {
+                        riverInput.down = true;
+                        event.preventDefault();
                     } else if (event.key === ' ' || event.key.toLowerCase() === 'f') {
                         riverInput.fire = true;
+                        event.preventDefault();
+                    } else if (event.key.toLowerCase() === 'x') {
+                        if (!event.repeat) useRiverBomb();
                         event.preventDefault();
                     } else if (event.key.toLowerCase() === 'p') {
                         event.preventDefault();
@@ -3729,12 +4844,15 @@
             document.addEventListener('keyup', (event) => {
                 if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') riverInput.left = false;
                 if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') riverInput.right = false;
+                if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') riverInput.up = false;
+                if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') riverInput.down = false;
                 if (event.key === ' ' || event.key.toLowerCase() === 'f') riverInput.fire = false;
             });
 
             document.querySelectorAll('[data-open-game]').forEach((button) => {
                 button.addEventListener('click', () => showGame(button.dataset.openGame));
             });
+            initializeLittleDays();
             document.getElementById('homeButton').addEventListener('click', () => showGame(null));
             quizSpeechButton.addEventListener('click', recordQuizAnswer);
             quizNextButton.addEventListener('click', () => {
@@ -3780,7 +4898,9 @@
             riverOverlayButton.addEventListener('click', startRiverRun);
             [
                 ['riverLeftButton', 'left'],
+                ['riverUpButton', 'up'],
                 ['riverRightButton', 'right'],
+                ['riverDownButton', 'down'],
                 ['riverFireButton', 'fire']
             ].forEach(([buttonId, inputName]) => {
                 const button = document.getElementById(buttonId);
