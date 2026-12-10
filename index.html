@@ -544,52 +544,6 @@
             overscroll-behavior: contain;
         }
 
-        .movie-folder {
-            min-width: 0;
-            grid-column: 1 / -1;
-        }
-
-        .movie-folder-summary {
-            min-height: 46px;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 9px 11px;
-            border: 1px solid #344537;
-            border-radius: 10px;
-            background: #19251b;
-            color: #e6f4d7;
-            font-size: 13px;
-            overflow-wrap: anywhere;
-            cursor: pointer;
-            touch-action: manipulation;
-            list-style: none;
-        }
-
-        .movie-folder-summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .movie-folder-summary::before {
-            content: "▸";
-            flex: 0 0 auto;
-            color: var(--lime);
-        }
-
-        .movie-folder[open] > .movie-folder-summary::before {
-            content: "▾";
-        }
-
-        .movie-folder-contents {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            align-content: start;
-            gap: 7px;
-            margin: 7px 0 0 13px;
-            padding-left: 9px;
-            border-left: 1px solid #40563b;
-        }
-
         .movie-item {
             min-width: 0;
             display: grid;
@@ -2525,6 +2479,7 @@
                     const pendingDirectories = [{ path: '', depth: 0 }];
                     const visitedDirectories = new Set(['']);
                     const movieFiles = [];
+                    const movieDirectoryByPath = new Map();
                     const rootDirectory = { name: '', path: '', movies: [], images: [], children: [] };
                     const directoryNodes = new Map([['', rootDirectory]]);
                     const failedDirectories = [];
@@ -2589,6 +2544,7 @@
                                     if (movieExtensions.has(extension)) {
                                         movieFiles.push(path);
                                         currentDirectory.movies.push(path);
+                                        movieDirectoryByPath.set(path, currentDirectory);
                                     } else if (imageExtensions.has(extension)) {
                                         currentDirectory.images.push(path);
                                     }
@@ -2686,40 +2642,11 @@
                         return button;
                     }
 
-                    function countMovies(directory) {
-                        return directory.movies.length +
-                            directory.children.reduce((total, child) => total + countMovies(child), 0);
-                    }
-
-                    function renderDirectoryContents(directory, container) {
-                        directory.movies
-                            .sort((left, right) =>
-                                left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' })
-                            )
-                            .forEach((path) => container.append(
-                                createMovieButton(path, findMovieThumbnail(path, directory))
-                            ));
-
-                        directory.children
-                            .filter((child) => countMovies(child) > 0)
-                            .sort((left, right) =>
-                                left.name.localeCompare(right.name, undefined, { numeric: true, sensitivity: 'base' })
-                            )
-                            .forEach((child) => {
-                                const folder = document.createElement('details');
-                                folder.className = 'movie-folder';
-                                const summary = document.createElement('summary');
-                                summary.className = 'movie-folder-summary';
-                                summary.textContent = child.name;
-                                const contents = document.createElement('div');
-                                contents.className = 'movie-folder-contents';
-                                folder.append(summary, contents);
-                                renderDirectoryContents(child, contents);
-                                container.append(folder);
-                            });
-                    }
-
-                    renderDirectoryContents(rootDirectory, moviesList);
+                    movieNames.forEach((path) => {
+                        const directory = movieDirectoryByPath.get(path);
+                        if (!directory) throw new Error(`Could not identify the movie directory for ${path}.`);
+                        moviesList.append(createMovieButton(path, findMovieThumbnail(path, directory)));
+                    });
                     const details = [];
                     if (failedDirectories.length) {
                         details.push(`Could not read ${failedDirectories.length} subfolder(s).`);
