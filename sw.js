@@ -1,7 +1,8 @@
-const CACHE_NAME = 'pocket-arcade-v41';
+const CACHE_NAME = 'pocket-arcade-v44';
 const APP_FILES = [
     './',
     './index.html',
+    './index_mobile.html',
     './manifest.json',
     './icon.svg'
 ];

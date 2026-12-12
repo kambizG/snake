@@ -2,2535 +2,811 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#101812">
-    <meta name="description" content="Pick a game and play in the Pocket Arcade.">
-    <title>Pocket Arcade</title>
-    <link rel="manifest" href="./manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0d12">
+    <meta name="description" content="Browse and watch movies from your personal library.">
+    <title>Cinema — Movie Library</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <style>
         :root {
             color-scheme: dark;
-            font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-            background: #101812;
-            color: #e6f4d7;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #f5f5f7;
+            background: #0b0d12;
             font-synthesis: none;
-            --lime: #b7f36b;
-            --muted: #82927d;
-            --panel: #1a251c;
+            --muted: #9a9daa;
+            --accent: #c9f36a;
+            --panel: #151820;
+            --line: rgba(255, 255, 255, .1);
         }
 
         * {
             box-sizing: border-box;
         }
 
-        html,
         body {
-            width: 100%;
-            min-width: 280px;
-            height: 100%;
-            margin: 0;
-            overflow: hidden;
-            overscroll-behavior: none;
-        }
-
-        body {
+            min-width: 320px;
             min-height: 100vh;
-            min-height: 100dvh;
-            padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-                max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-            display: flex;
-            justify-content: center;
+            margin: 0;
             background:
-                radial-gradient(ellipse at 50% 35%, rgba(52, 83, 45, 0.22), transparent 58%),
-                #101812;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
+                radial-gradient(ellipse at 50% -20%, rgba(114, 134, 180, .2), transparent 52%),
+                #0b0d12;
         }
 
-        button {
+        button,
+        input {
             color: inherit;
             font: inherit;
         }
 
-        button:focus {
-            outline: 3px solid var(--lime);
-            outline-offset: 3px;
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
         }
 
-        .app {
-            width: min(100%, 520px);
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            gap: clamp(10px, 2vh, 18px);
+        .page-shell {
+            width: min(100% - 40px, 1480px);
+            margin-inline: auto;
         }
 
-        .topbar,
-        .score-row,
-        .game-actions {
+        .site-header {
+            min-height: 82px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-        }
-
-        .topbar {
-            position: relative;
-            min-height: 34px;
-        }
-
-        .home-button {
-            display: none;
-            min-height: 36px;
-            border: 1px solid #354537;
-            border-radius: 10px;
-            padding: 0 11px;
-            background: #1a251c;
-            color: #d7e5cd;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        .app.game-mode .home-button {
-            display: inline-flex;
-            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--line);
         }
 
         .brand {
-            margin: 0;
-            color: var(--lime);
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-        }
-
-        .app.game-mode .brand {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        .install-button,
-        .small-button {
-            min-height: 38px;
-            border: 1px solid #354537;
-            border-radius: 10px;
-            padding: 0 13px;
-            background: #1a251c;
-            color: #d7e5cd;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        .install-button {
-            display: none;
-            color: var(--lime);
-        }
-
-        .install-button.visible {
             display: inline-flex;
             align-items: center;
-        }
-
-        .score-row {
-            min-height: 64px;
             gap: 12px;
-            padding: 10px 16px;
-            border: 1px solid #29382b;
-            border-radius: 14px;
-            background: rgba(26, 37, 28, 0.88);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 850;
+            letter-spacing: .18em;
+            text-decoration: none;
         }
 
-        .score-block {
+        .brand-mark {
+            width: 36px;
+            height: 36px;
             display: grid;
-            gap: 4px;
+            place-items: center;
+            border: 1px solid rgba(201, 243, 106, .34);
+            border-radius: 12px;
+            background: rgba(201, 243, 106, .1);
+            color: var(--accent);
         }
 
-        .score-block:last-child {
-            text-align: right;
+        .brand-mark svg {
+            width: 19px;
+            height: 19px;
         }
 
-        .score-label {
+        .header-note {
             color: var(--muted);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
+            font-size: 13px;
         }
 
-        .score-value {
-            color: var(--lime);
-            font-size: clamp(20px, 6vw, 26px);
-            font-weight: 800;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .game-frame {
-            min-height: 0;
-            flex: 1;
+        .hero {
+            min-height: 250px;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            align-items: end;
+            justify-content: space-between;
+            gap: 28px;
+            padding-block: 48px 34px;
         }
 
-        .game-board {
-            position: relative;
-            width: min(100%, 56vh, 56dvh);
-            max-height: 100%;
-            aspect-ratio: 1;
-            overflow: hidden;
-            border: 2px solid #40563b;
-            border-radius: 12px;
-            background: #18251a;
-            box-shadow: 0 0 0 5px rgba(49, 69, 46, 0.28), 0 18px 50px #090e0a99;
-            touch-action: none;
+        .hero-copy {
+            max-width: 760px;
         }
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            image-rendering: pixelated;
-        }
-
-        .board-overlay {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            place-content: center;
-            justify-items: center;
-            gap: 12px;
-            padding: 24px;
-            background: rgba(12, 19, 13, 0.82);
-            text-align: center;
-        }
-
-        .board-overlay[hidden] {
-            display: none;
-        }
-
-        .overlay-title {
-            margin: 0;
-            color: var(--lime);
-            font-size: clamp(23px, 7vw, 34px);
-            letter-spacing: 0.08em;
-        }
-
-        .overlay-copy {
-            margin: 0;
-            color: #c2d0b9;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .primary-button {
-            min-height: 48px;
-            margin-top: 4px;
-            border: 0;
-            border-radius: 12px;
-            padding: 0 22px;
-            background: var(--lime);
-            color: #152012;
-            font-size: 13px;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            cursor: pointer;
-        }
-
-        .game-actions {
-            gap: 12px;
-        }
-
-        .game-hint {
-            margin: 0;
-            color: var(--muted);
+        .eyebrow {
+            margin: 0 0 14px;
+            color: var(--accent);
             font-size: 11px;
-            line-height: 1.45;
-        }
-
-        .controls {
-            width: min(224px, 100%);
-            height: 160px;
-            align-self: center;
-            display: grid;
-            grid-template: repeat(2, 1fr) / repeat(3, 1fr);
-            gap: 9px;
-            margin: -2px 0;
-        }
-
-        .direction-button {
-            min-width: 0;
-            border: 1px solid #354537;
-            border-radius: 13px;
-            background: linear-gradient(145deg, #253328, #19231b);
-            color: var(--lime);
-            font-size: 24px;
-            font-weight: 700;
-            box-shadow: inset 0 1px rgba(255, 255, 255, 0.04), 0 3px 0 #111811;
-            cursor: pointer;
-            touch-action: manipulation;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .direction-button:active,
-        .small-button:active,
-        .primary-button:active {
-            transform: translateY(1px);
-            filter: brightness(1.15);
-        }
-
-        .direction-button[data-direction="up"] {
-            grid-area: 1 / 2;
-        }
-
-        .direction-button[data-direction="left"] {
-            grid-area: 2 / 1;
-        }
-
-        .direction-button[data-direction="down"] {
-            grid-area: 2 / 2;
-        }
-
-        .direction-button[data-direction="right"] {
-            grid-area: 2 / 3;
-        }
-
-        .footer {
-            padding-bottom: 2px;
-            color: #667565;
-            font-size: 10px;
-            letter-spacing: 0.05em;
-            text-align: center;
-        }
-
-        .home-view,
-        .game-view {
-            min-height: 0;
-            flex: 1;
-        }
-
-        .home-view {
-            display: flex;
-            flex-direction: column;
-            gap: clamp(12px, 3vh, 24px);
-        }
-
-        .home-view[hidden] {
-            display: none;
-        }
-
-        .home-intro {
-            display: grid;
-            gap: 8px;
-            text-align: center;
-        }
-
-        .home-title {
-            margin: 0;
-            color: #e6f4d7;
-            font-size: clamp(27px, 8vw, 40px);
-            letter-spacing: -0.06em;
-        }
-
-        .home-copy {
-            margin: 0;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .home-categories {
-            min-height: 0;
-            flex: 1;
-            overflow-y: auto;
-            display: grid;
-            align-content: start;
-            gap: clamp(16px, 3vh, 24px);
-        }
-
-        .home-category {
-            display: grid;
-            gap: 10px;
-        }
-
-        .home-category-title {
-            margin: 0;
-            color: var(--lime);
-            font-size: 12px;
-            letter-spacing: 0.12em;
+            font-weight: 800;
+            letter-spacing: .2em;
             text-transform: uppercase;
         }
 
-        .game-list {
-            display: grid;
+        h1 {
+            margin: 0;
+            font-size: clamp(42px, 7vw, 82px);
+            font-weight: 750;
+            letter-spacing: -.065em;
+            line-height: .98;
+        }
+
+        .hero-description {
+            max-width: 540px;
+            margin: 18px 0 0;
+            color: #b6b8c2;
+            font-size: clamp(15px, 1.6vw, 18px);
+            line-height: 1.6;
+        }
+
+        .refresh-button,
+        .player-button {
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             gap: 9px;
-        }
-
-        .game-card,
-        .media-card {
-            min-width: 0;
-            display: grid;
-            justify-items: start;
-            grid-template-columns: 64px minmax(0, 1fr);
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border: 1px solid #344537;
-            border-radius: 14px;
-            background: linear-gradient(155deg, #202d22, #172119);
-            color: #e6f4d7;
-            font: inherit;
-            text-align: left;
-            overflow-wrap: anywhere;
-            transition: transform 160ms ease, border-color 160ms ease;
-        }
-
-        .game-card {
-            width: 100%;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        .game-card:focus-visible {
-            outline: 2px solid var(--lime);
-            outline-offset: 2px;
-        }
-
-        .media-placeholder {
-            cursor: default;
-        }
-
-        .media-placeholder:hover {
-            transform: none;
-            border-color: #344537;
-        }
-
-        .game-icon {
-            width: 64px;
-            aspect-ratio: 1;
-            display: grid;
-            place-items: center;
-            overflow: hidden;
-            border: 1px solid #344537;
+            border: 1px solid var(--line);
             border-radius: 12px;
-            background: radial-gradient(circle at 50% 40%, #30452f, #172119 72%);
-        }
-
-        .game-icon svg {
-            width: 76%;
-            height: 76%;
-            overflow: visible;
-        }
-
-        .game-card-copy {
-            min-width: 0;
-            display: grid;
-            gap: 5px;
-        }
-
-        .game-card-title {
-            color: #e6f4d7;
-            font-size: 15px;
-            font-weight: 800;
-        }
-
-        .game-card-description {
-            color: var(--muted);
-            font-size: 11px;
-            line-height: 1.35;
-        }
-
-        .game-card:not(.media-card) {
-            border-radius: 14px;
-        }
-
-        .game-card:hover:not(.media-placeholder) {
-            transform: translateY(-2px);
-            border-color: #70895f;
-        }
-
-        .home-tagline {
-            margin: 0;
-            color: #667565;
-            font-size: 10px;
-            letter-spacing: 0.1em;
-            text-align: center;
-        }
-
-        .game-view {
-            display: none;
-            flex-direction: column;
-            gap: clamp(10px, 2vh, 18px);
-        }
-
-        .game-view.active {
-            display: flex;
-        }
-
-        .movies-view {
-            min-height: 0;
-        }
-
-        .movies-panel {
-            min-height: 0;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 14px;
-            border: 1px solid #344537;
-            border-radius: 18px;
-            background: linear-gradient(155deg, #202d22, #172119);
-        }
-
-        .movies-heading {
-            margin: 0;
-            color: #e6f4d7;
-            font-size: 18px;
-        }
-
-        .movies-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .movies-status {
-            min-height: 20px;
-            margin: 0;
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        .movies-status.error {
-            color: #ff9a8d;
-        }
-
-        .movies-player {
-            width: 100%;
-            max-height: 48dvh;
-            border-radius: 12px;
-            background: #080c09;
-        }
-
-        .movie-open-vlc {
-            min-height: 42px;
-            border: 1px solid #536b46;
-            border-radius: 10px;
-            padding: 0 14px;
-            background: #253328;
-            color: var(--lime);
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        .movie-open-vlc[hidden] {
-            display: none;
-        }
-
-        .movies-list {
-            min-height: 0;
-            flex: 1;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            align-content: start;
-            gap: 10px;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-        }
-
-        .movie-item {
-            min-width: 0;
-            display: grid;
-            align-content: start;
-            gap: 8px;
-            padding: 8px;
-            border: 1px solid #344537;
-            border-radius: 10px;
-            background: #111a13;
-            color: #e6f4d7;
-            font: inherit;
+            padding: 0 17px;
+            background: rgba(255, 255, 255, .06);
+            color: #f5f5f7;
             font-size: 13px;
-            text-align: center;
-            overflow-wrap: anywhere;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .refresh-button:hover,
+        .player-button:hover {
+            transform: translateY(-1px);
+            border-color: rgba(201, 243, 106, .5);
+            background: rgba(201, 243, 106, .1);
+        }
+
+        .refresh-button:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.025em;
+        }
+
+        .library-status {
+            min-height: 21px;
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .library-status.error {
+            color: #ff9a9a;
+        }
+
+        .search-wrap {
+            position: relative;
+            width: min(100%, 350px);
+            flex: 0 1 350px;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            width: 18px;
+            height: 18px;
+            color: #858998;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            min-height: 48px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 0 16px 0 44px;
+            background: rgba(255, 255, 255, .055);
+            font-size: 14px;
+        }
+
+        .search-input::placeholder {
+            color: #858998;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+            gap: clamp(16px, 2vw, 28px);
+            padding-bottom: 64px;
+        }
+
+        .movie-card {
+            min-width: 0;
+            display: grid;
+            align-content: start;
+            gap: 12px;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
             cursor: pointer;
             touch-action: manipulation;
         }
 
-        .movie-thumbnail,
-        .movie-thumbnail-placeholder {
-            width: 100%;
-            height: 150px;
-            border-radius: 6px;
-            background: #19251b;
+        .movie-grid[hidden],
+        .movie-card[hidden] {
+            display: none;
         }
 
-        .movie-thumbnail {
+        .poster {
+            position: relative;
+            display: block;
+            aspect-ratio: 2 / 3;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 16px;
+            background:
+                radial-gradient(ellipse at 50% 30%, rgba(201, 243, 106, .15), transparent 55%),
+                linear-gradient(145deg, #242936, #11141b);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+            transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .poster-image {
+            width: 100%;
+            height: 100%;
             display: block;
             object-fit: cover;
         }
 
-        .movie-thumbnail-placeholder {
+        .poster-placeholder {
+            position: absolute;
+            inset: 0;
             display: grid;
             place-items: center;
-            color: var(--lime);
-            font-size: 24px;
+            color: rgba(201, 243, 106, .84);
         }
 
-        .movie-item-title {
-            line-height: 1.35;
+        .poster-placeholder svg {
+            width: 42px;
+            height: 42px;
+            opacity: .8;
         }
 
-        .movie-item[aria-current="true"] {
-            border-color: var(--lime);
+        .poster-image:not([src]),
+        .poster-image[data-failed="true"] {
+            display: none;
         }
 
-        .river-stat-value {
-            color: var(--lime);
-            font-size: 20px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
+        .poster-shade {
+            position: absolute;
+            inset: 35% 0 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, .8));
+            opacity: .72;
         }
 
-        .river-hint {
-            margin: 0;
+        .play-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .75);
+            border-radius: 50%;
+            background: rgba(13, 15, 20, .58);
+            color: #fff;
+            opacity: 0;
+            transform: translate(-50%, -42%) scale(.92);
+            transition: opacity 160ms ease, transform 160ms ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .play-indicator svg {
+            width: 20px;
+            height: 20px;
+            margin-left: 3px;
+        }
+
+        .movie-card:hover .poster,
+        .movie-card:focus-visible .poster {
+            transform: translateY(-4px);
+            border-color: rgba(201, 243, 106, .62);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, .38);
+        }
+
+        .movie-card:hover .play-indicator,
+        .movie-card:focus-visible .play-indicator {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .movie-title {
+            display: -webkit-box;
+            overflow: hidden;
+            color: #f0f0f3;
+            font-size: 15px;
+            font-weight: 650;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .movie-folder {
+            overflow: hidden;
             color: var(--muted);
-            font-size: 11px;
-            line-height: 1.45;
+            font-size: 12px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            min-height: 260px;
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            gap: 10px;
+            border: 1px dashed rgba(255, 255, 255, .16);
+            border-radius: 20px;
+            padding: 30px;
+            color: var(--muted);
             text-align: center;
         }
 
-        .river-view {
-            gap: 10px;
+        .empty-state[hidden],
+        .player-overlay[hidden] {
+            display: none;
         }
 
-        .river-hud {
-            min-height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 8px 13px;
-            border: 1px solid #29382b;
-            border-radius: 14px;
-            background: rgba(26, 37, 28, 0.88);
+        .empty-state h3 {
+            margin: 0;
+            color: #f5f5f7;
+            font-size: 20px;
         }
 
-        .river-sound-button {
-            min-width: 42px;
-            padding-inline: 8px;
-            color: var(--lime);
-        }
-
-        .river-stat {
-            display: grid;
-            gap: 4px;
-        }
-
-        .river-fuel {
-            min-width: 90px;
-            display: grid;
-            gap: 6px;
-        }
-
-        .river-fuel-value {
-            color: #f3cf76;
-            font-size: 16px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .river-health {
-            min-width: 54px;
-            display: grid;
-            gap: 5px;
-        }
-
-        .river-health-value {
-            color: #ff806b;
+        .empty-state p {
+            max-width: 560px;
+            margin: 0;
             font-size: 14px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
+            line-height: 1.6;
         }
 
-        .fuel-track {
-            height: 7px;
-            overflow: hidden;
-            border-radius: 99px;
-            background: #101812;
-        }
-
-        .fuel-track span,
-        .health-track span {
-            display: block;
-            width: 100%;
-            height: 100%;
-            border-radius: inherit;
-            background: #b7f36b;
-            transition: width 120ms linear, background-color 120ms linear;
-        }
-
-        .health-track {
-            height: 7px;
-            overflow: hidden;
-            border-radius: 99px;
-            background: #101812;
-        }
-
-        .health-track span {
-            background: #ff806b;
-        }
-
-        .river-board {
-            position: relative;
-            min-height: 0;
-            flex: 1;
-            overflow: hidden;
-            border: 2px solid #40563b;
-            border-radius: 13px;
-            background: #183a43;
-            box-shadow: 0 0 0 5px rgba(49, 69, 46, 0.28), 0 18px 50px #090e0a99;
-            touch-action: none;
-        }
-
-        .river-board canvas {
-            width: 100%;
-            height: 100%;
-            image-rendering: auto;
-        }
-
-        .river-controls {
+        .player-overlay {
+            position: fixed;
+            z-index: 10;
+            inset: 0;
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 8px;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: 16px;
+            overflow: auto;
+            padding: clamp(16px, 3vw, 36px);
+            background: rgba(5, 6, 9, .97);
+            backdrop-filter: blur(18px);
         }
 
-        .river-control-button {
-            min-height: 68px;
-            border: 1px solid #40563b;
-            border-radius: 15px;
-            background: linear-gradient(145deg, #253328, #19231b);
-            color: var(--lime);
-            font-size: 30px;
-            font-weight: 800;
-            box-shadow: inset 0 1px rgba(255,255,255,.04), 0 3px 0 #111811;
-            cursor: pointer;
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .river-fire-button {
-            color: #ffb076;
-            font-size: 15px;
-            letter-spacing: 0.12em;
-        }
-
-        .river-control-button:active,
-        .river-control-button.pressed {
-            transform: translateY(1px);
-            filter: brightness(1.2);
-            background-color: #344a37;
-        }
-
-        @media (max-width: 430px) {
-            .river-hud {
-                gap: 7px;
-                padding-inline: 8px;
-            }
-
-            .river-stat {
-                min-width: 0;
-            }
-
-            .river-fuel {
-                min-width: 64px;
-            }
-
-            .river-health {
-                min-width: 42px;
-            }
-
-            .river-hud .small-button {
-                min-width: 34px;
-                padding-inline: 5px;
-            }
-        }
-
-        .piano-view {
-            gap: 10px;
-        }
-
-        .piano-heading {
+        .player-header,
+        .player-footer {
+            width: min(100%, 1500px);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            min-height: 48px;
+            gap: 16px;
+            margin-inline: auto;
         }
 
-        .piano-title {
-            margin: 0;
-            color: #e6f4d7;
-            font-size: 15px;
-            letter-spacing: 0.08em;
+        .player-heading {
+            min-width: 0;
         }
 
-        .piano-octave {
-            color: #a5c9ca;
+        .player-kicker {
+            margin: 0 0 5px;
+            color: var(--accent);
             font-size: 10px;
-            letter-spacing: 0.1em;
+            font-weight: 800;
+            letter-spacing: .17em;
+            text-transform: uppercase;
         }
 
-        .piano-water {
-            position: relative;
-            min-height: 0;
-            flex: 1;
+        .player-title {
             overflow: hidden;
-            border: 2px solid #5b8b8b;
-            border-radius: 22px;
-            background: #12363e;
-            box-shadow: 0 0 0 5px rgba(58, 110, 108, 0.2), 0 18px 50px #090e0a99;
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .piano-water canvas {
-            width: 100%;
-            height: 100%;
-            image-rendering: auto;
-        }
-
-        .piano-hint {
             margin: 0;
-            color: #96b1a9;
-            font-size: 11px;
-            line-height: 1.5;
-            text-align: center;
+            font-size: clamp(18px, 3vw, 28px);
+            letter-spacing: -.035em;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .piano-sound-button {
-            min-width: 42px;
-            padding-inline: 8px;
-            color: #aee4df;
+        .player-actions {
+            display: flex;
+            flex: 0 0 auto;
+            gap: 10px;
         }
 
-        @media (max-height: 650px) {
-            body {
-                padding-top: max(7px, env(safe-area-inset-top));
-                padding-bottom: max(7px, env(safe-area-inset-bottom));
-            }
-
-            .app {
-                gap: 8px;
-            }
-
-            .score-row {
-                min-height: 52px;
-                padding-top: 7px;
-                padding-bottom: 7px;
-            }
-
-            .controls {
-                width: min(208px, 100%);
-                height: 136px;
-            }
-
-            .game-view {
-                gap: 8px;
-            }
-
-            .river-view {
-                gap: 7px;
-            }
-
-            .river-hud {
-                min-height: 48px;
-                padding-block: 6px;
-            }
-
-            .river-control-button {
-                min-height: 54px;
-            }
-
-            .piano-view {
-                gap: 7px;
-            }
-
+        .close-button {
+            width: 46px;
+            padding: 0;
+            font-size: 21px;
         }
 
-        @media (min-width: 700px) and (min-height: 700px) {
-            .controls {
+        .player-stage {
+            min-height: 0;
+            display: grid;
+            place-items: center;
+        }
+
+        .movie-player {
+            width: min(100%, 1500px);
+            max-height: calc(100vh - 190px);
+            border-radius: 12px;
+            background: #000;
+            box-shadow: 0 20px 90px rgba(0, 0, 0, .7);
+        }
+
+        .player-message {
+            width: min(100%, 1500px);
+            min-height: 18px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .player-message.error {
+            color: #ff9a9a;
+        }
+
+        body.player-open {
+            overflow: hidden;
+        }
+
+        @media (min-width: 1500px) {
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .page-shell {
+                width: min(100% - 32px, 1480px);
+            }
+
+            .site-header {
+                min-height: 68px;
+            }
+
+            .header-note {
                 display: none;
             }
 
-            .game-hint {
-                text-align: center;
-            }
-        }
-
-        @media (min-width: 700px) {
-            .app.tv-mode {
-                width: min(100%, 1080px);
+            .hero {
+                min-height: 0;
+                align-items: start;
+                flex-direction: column;
+                gap: 22px;
+                padding-block: 42px 30px;
             }
 
-            .app.tv-mode .home-categories {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 24px;
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 16px;
             }
 
-            .app.tv-mode .game-list {
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 14px;
+            .search-wrap {
+                width: 100%;
+                flex-basis: auto;
             }
 
-            .app.tv-mode .game-card {
-                min-height: 82px;
-                grid-template-columns: 48px minmax(0, 1fr);
-                gap: 14px;
-                padding: 12px 16px;
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+                gap: 22px 14px;
             }
 
-            .app.tv-mode .game-icon {
-                width: 48px;
+            .poster {
+                border-radius: 12px;
             }
 
-            .app.tv-mode .game-card-title {
-                font-size: 18px;
-            }
-
-            .app.tv-mode .game-card-description {
+            .movie-title {
                 font-size: 13px;
             }
 
-            .app.tv-mode button:focus {
-                outline-width: 4px;
-                outline-offset: 4px;
+            .player-overlay {
+                grid-template-rows: auto minmax(0, 1fr) auto;
+                gap: 12px;
+                padding: 14px;
+            }
+
+            .player-header {
+                align-items: start;
+            }
+
+            .player-button {
+                min-height: 42px;
+                padding-inline: 12px;
+            }
+
+            .close-button {
+                width: 42px;
+            }
+
+            .movie-player {
+                max-height: calc(100vh - 170px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
 </head>
 <body>
-    <main class="app home-mode" id="app">
-        <div class="topbar">
-            <button class="home-button" id="homeButton" type="button" aria-label="Back to home">← HOME</button>
-            <h1 class="brand">POCKET ARCADE</h1>
-            <button class="install-button" id="installButton" type="button">＋ INSTALL</button>
-        </div>
+    <div class="page-shell">
+        <header class="site-header">
+            <a class="brand" href="./" aria-label="Cinema home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="m10 8 6 4-6 4V8Z" fill="currentColor"/>
+                    </svg>
+                </span>
+                CINEMA
+            </a>
+            <span class="header-note">Your personal movie library</span>
+        </header>
 
-        <section class="home-view" id="homeView" aria-labelledby="homeTitle">
-            <div class="home-intro">
-                <h2 class="home-title" id="homeTitle">Choose what to play or watch</h2>
-                <p class="home-copy">Games and media, all in one place.</p>
-            </div>
-            <div class="home-categories">
-                <section class="home-category" aria-labelledby="mediaCategoryTitle">
-                    <h3 class="home-category-title" id="mediaCategoryTitle">Media</h3>
-                    <div class="game-list">
-                        <button class="game-card media-card" type="button" data-open-game="movies">
-                            <span class="game-icon" aria-hidden="true">
-                                <svg viewBox="0 0 120 100" fill="none">
-                                    <rect x="17" y="20" width="86" height="60" rx="8" fill="#172119" stroke="#71c3c0" stroke-width="4"/>
-                                    <path d="m51 36 27 14-27 14z" fill="#b7f36b"/>
-                                    <path d="M25 14h12v12H25zm24 0h12v12H49zm24 0h12v12H73zm-48 60h12v12H25zm24 0h12v12H49zm24 0h12v12H73z" fill="#f3cf76"/>
-                                </svg>
-                            </span>
-                            <span class="game-card-copy">
-                                <span class="game-card-title">Movies</span>
-                                <span class="game-card-description">Stream from your library</span>
-                            </span>
-                        </button>
-                        <div class="game-card media-card media-placeholder" aria-disabled="true">
-                            <span class="game-icon" aria-hidden="true">
-                                <svg viewBox="0 0 120 100" fill="none">
-                                    <rect x="18" y="18" width="84" height="64" rx="8" stroke="#71c3c0" stroke-width="4"/>
-                                    <circle cx="43" cy="39" r="8" fill="#f3cf76"/>
-                                    <path d="m25 73 24-23 15 14 12-11 19 20z" fill="#b7f36b"/>
-                                </svg>
-                            </span>
-                            <span class="game-card-copy">
-                                <span class="game-card-title">Photos</span>
-                                <span class="game-card-description">Coming soon</span>
-                            </span>
-                        </div>
+        <main>
+            <section class="hero" aria-labelledby="pageTitle">
+                <div class="hero-copy">
+                    <p class="eyebrow">Your home collection</p>
+                    <h1 id="pageTitle">A good film<br>starts here.</h1>
+                    <p class="hero-description">Browse your library, choose a movie, and settle in. Your collection is ready when you are.</p>
+                </div>
+                <button class="refresh-button" id="refreshButton" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M20 7v5h-5M4 17v-5h5m-4.1-2a7.5 7.5 0 0 1 12.7-3L20 12M4 12l2.4 4a7.5 7.5 0 0 0 12.7-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Refresh library
+                </button>
+            </section>
+
+            <section aria-labelledby="libraryTitle">
+                <div class="toolbar">
+                    <div>
+                        <h2 class="section-title" id="libraryTitle">All movies</h2>
+                        <p class="library-status" id="libraryStatus" role="status" aria-live="polite">Loading your library…</p>
                     </div>
-                </section>
-                <section class="home-category" aria-labelledby="gamesCategoryTitle">
-                    <h3 class="home-category-title" id="gamesCategoryTitle">Games</h3>
-                    <div class="game-list">
-                        <button class="game-card" type="button" data-open-game="snake">
-                            <span class="game-icon" aria-hidden="true">
-                                <svg viewBox="0 0 120 100" fill="none">
-                                    <path d="M25 29h25v21h24V29h22v21H74v21H50v-21H25z" fill="#b7f36b" stroke="#101812" stroke-width="5" stroke-linejoin="round"/>
-                                    <circle cx="87" cy="38" r="3" fill="#20311b"/>
-                                    <circle cx="44" cy="80" r="8" fill="#ff806b"/>
-                                    <path d="M20 17v66M12 25h16M12 75h16" stroke="#77956a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-                                </svg>
-                            </span>
-                            <span class="game-card-copy">
-                                <span class="game-card-title">Snake</span>
-                                <span class="game-card-description">Classic retro arcade</span>
-                            </span>
-                        </button>
-                        <button class="game-card" type="button" data-open-game="river">
-                            <span class="game-icon" aria-hidden="true">
-                                <svg viewBox="0 0 120 100" fill="none">
-                                    <path d="M5 0c31 19 29 36 4 50 30 18 29 35 1 50h105c-24-17-25-34 0-50-24-17-25-34 0-50z" fill="#287c86"/>
-                                    <path d="M47 61 60 34l13 27-13 9z" fill="#f3cf76" stroke="#101812" stroke-width="4" stroke-linejoin="round"/>
-                                    <path d="m60 34 8 24-8-4-8 4z" fill="#ff806b"/>
-                                    <path d="M16 28h13v13H16zm74 32h14v14H90z" fill="#ff806b" stroke="#101812" stroke-width="3"/>
-                                    <path d="M15 5h4v17h-4zm79 74h4v16h-4z" fill="#c6a463"/>
-                                </svg>
-                            </span>
-                            <span class="game-card-copy">
-                                <span class="game-card-title">River Run</span>
-                                <span class="game-card-description">Dodge, shoot, refuel</span>
-                            </span>
-                        </button>
-                        <button class="game-card" type="button" data-open-game="water-piano">
-                            <span class="game-icon" aria-hidden="true">
-                                <svg viewBox="0 0 120 100" fill="none">
-                                    <path d="M4 35c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 53c14-13 25 13 39 0s25 13 39 0 24 13 34 0M4 71c14-13 25 13 39 0s25 13 39 0 24 13 34 0" stroke="#71c3c0" stroke-width="5" stroke-linecap="round"/>
-                                    <circle cx="34" cy="27" r="13" fill="#c8f2df" fill-opacity=".72"/>
-                                    <circle cx="34" cy="27" r="6" fill="#287c86"/>
-                                    <circle cx="86" cy="22" r="7" fill="#f3cf76"/>
-                                    <path d="M86 10v12" stroke="#f3cf76" stroke-width="3"/>
-                                </svg>
-                            </span>
-                            <span class="game-card-copy">
-                                <span class="game-card-title">Water Piano</span>
-                                <span class="game-card-description">Play notes on the water</span>
-                            </span>
-                        </button>
-                    </div>
-                </section>
-            </div>
-            <p class="home-tagline">PICK A GAME OR OPEN YOUR MEDIA</p>
-        </section>
-
-        <section class="game-view" id="snakeView" aria-label="Snake game">
-        <section class="score-row" aria-label="Game scores">
-            <div class="score-block">
-                <span class="score-label">SCORE</span>
-                <output class="score-value" id="score">00</output>
-            </div>
-            <div class="score-block">
-                <span class="score-label">BEST</span>
-                <output class="score-value" id="bestScore">00</output>
-            </div>
-            <button class="small-button" id="pauseButton" type="button" aria-label="Pause game">Ⅱ PAUSE</button>
-        </section>
-
-        <div class="game-frame">
-            <section class="game-board" id="gameBoard" aria-label="Snake game board">
-                <canvas id="gameCanvas" aria-label="Snake game. Swipe in a direction to steer."></canvas>
-                <div class="board-overlay" id="boardOverlay" hidden>
-                    <h2 class="overlay-title" id="overlayTitle">PAUSED</h2>
-                    <p class="overlay-copy" id="overlayCopy">Take a breather. Your game is waiting.</p>
-                    <button class="primary-button" id="overlayButton" type="button">RESUME</button>
+                    <label class="search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+                            <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                        <input class="search-input" id="searchInput" type="search" placeholder="Search your movies" autocomplete="off" aria-label="Search movies">
+                    </label>
+                </div>
+                <div class="movie-grid" id="movieGrid" aria-label="Movies"></div>
+                <div class="empty-state" id="emptyState" hidden>
+                    <h3 id="emptyTitle">No movies found</h3>
+                    <p id="emptyMessage"></p>
                 </div>
             </section>
+        </main>
+    </div>
+
+    <section class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true" aria-labelledby="playerTitle" hidden>
+        <header class="player-header">
+            <div class="player-heading">
+                <p class="player-kicker">Now playing</p>
+                <h2 class="player-title" id="playerTitle"></h2>
+            </div>
+            <div class="player-actions">
+                <button class="player-button" id="openVlcButton" type="button" hidden>Open in VLC</button>
+                <button class="player-button close-button" id="closePlayerButton" type="button" aria-label="Close player">×</button>
+            </div>
+        </header>
+        <div class="player-stage">
+            <video class="movie-player" id="moviePlayer" controls playsinline preload="metadata"></video>
         </div>
-
-        <div class="game-actions">
-            <p class="game-hint">Swipe the screen or use the arrows<br>to steer your snake.</p>
-            <button class="small-button" id="restartButton" type="button">↻ NEW GAME</button>
-        </div>
-
-        <div class="controls" aria-label="Touch direction controls">
-            <button class="direction-button" type="button" data-direction="up" aria-label="Move up">↑</button>
-            <button class="direction-button" type="button" data-direction="left" aria-label="Move left">←</button>
-            <button class="direction-button" type="button" data-direction="down" aria-label="Move down">↓</button>
-            <button class="direction-button" type="button" data-direction="right" aria-label="Move right">→</button>
-        </div>
-        <footer class="footer">GROW LONGER. DON'T BITE YOUR TAIL.</footer>
-        </section>
-
-        <section class="game-view river-view" id="riverView" aria-label="River Run game">
-            <div class="river-hud">
-                <div class="river-stat">
-                    <span class="score-label">SCORE</span>
-                    <output class="river-stat-value" id="riverScore">0</output>
-                </div>
-                <div class="river-fuel" aria-label="Fuel">
-                    <div class="river-stat">
-                        <span class="score-label">FUEL</span>
-                        <output class="river-fuel-value" id="riverFuelValue">100%</output>
-                    </div>
-                    <div class="fuel-track"><span id="riverFuelBar"></span></div>
-                </div>
-                <div class="river-health" aria-label="Hull integrity">
-                    <div class="river-stat">
-                        <span class="score-label">HULL</span>
-                        <output class="river-health-value" id="riverHealthValue">5/5</output>
-                    </div>
-                    <div class="health-track"><span id="riverHealthBar"></span></div>
-                </div>
-                <div class="river-stat">
-                    <span class="score-label">LEVEL</span>
-                    <output class="river-stat-value" id="riverLevelOutput">1</output>
-                </div>
-                <div class="river-stat">
-                    <span class="score-label">WEAPON</span>
-                    <output class="river-stat-value" id="riverWeaponOutput">LV 1</output>
-                </div>
-                <button class="small-button river-sound-button" id="riverSoundButton" type="button" aria-label="Mute River Run sound" aria-pressed="true">🔊</button>
-                <button class="small-button" id="riverPauseButton" type="button" aria-label="Pause River Run">Ⅱ</button>
-            </div>
-            <div class="river-board" id="riverBoard" aria-label="River Run game board with endless levels and commander battles">
-                <canvas id="riverCanvas" aria-label="Steer your boat, dodge enemy fire and river hazards, destroy ships and commanders, and collect scarce fuel."></canvas>
-                <div class="board-overlay river-overlay" id="riverOverlay">
-                    <h2 class="overlay-title" id="riverOverlayTitle">RIVER RUN</h2>
-                    <p class="overlay-copy" id="riverOverlayCopy">Survive each 30-35 second level, then defeat its battleship commander. The river narrows, and enemy ships get stronger as you advance.</p>
-                    <button class="primary-button" id="riverOverlayButton" type="button">START RUN</button>
-                </div>
-            </div>
-            <div class="river-controls" aria-label="Boat controls">
-                <button class="river-control-button" id="riverLeftButton" type="button" aria-label="Steer left">←</button>
-                <button class="river-control-button" id="riverUpButton" type="button" aria-label="Move forward">↑</button>
-                <button class="river-control-button river-fire-button" id="riverFireButton" type="button" aria-label="Fire">FIRE</button>
-                <button class="river-control-button" id="riverDownButton" type="button" aria-label="Move backward">↓</button>
-                <button class="river-control-button" id="riverRightButton" type="button" aria-label="Steer right">→</button>
-            </div>
-            <p class="river-hint">Hold left or right to steer; hold FIRE to shoot.<br>Riverbanks, rocks, boats and enemy fire damage your 5-point hull. Flashing means temporary protection.</p>
-        </section>
-
-        <section class="game-view piano-view" id="pianoView" aria-label="Water Piano">
-            <div class="piano-heading">
-                <div>
-                    <h2 class="piano-title">WATER PIANO</h2>
-                    <span class="piano-octave">TWO OCTAVES · C4 — C6</span>
-                </div>
-                <button class="small-button piano-sound-button" id="pianoSoundButton" type="button" aria-label="Mute piano sound" aria-pressed="true">🔊</button>
-            </div>
-            <div class="piano-water" id="pianoWater" aria-label="Water piano playing surface">
-                <canvas id="pianoCanvas" aria-label="Touch different parts of the water to play notes. Use multiple fingers to play chords."></canvas>
-            </div>
-            <p class="piano-hint">Tap or glide to play a melody.<br>Touch several places at once to play chords.</p>
-        </section>
-
-        <section class="game-view movies-view" id="moviesView" aria-label="Movie library">
-            <div class="movies-panel">
-                <div class="movies-title-row">
-                    <h2 class="movies-heading">MOVIE LIBRARY</h2>
-                    <button class="small-button" id="moviesRefreshButton" type="button">REFRESH</button>
-                </div>
-                <p class="movies-status" id="moviesStatus" role="status" aria-live="polite">Loading movies…</p>
-                <video class="movies-player" id="moviesPlayer" controls playsinline preload="metadata" hidden></video>
-                <button class="movie-open-vlc" id="movieOpenVlc" type="button" hidden>OPEN IN VLC</button>
-                <div class="movies-list" id="moviesList" aria-label="Available movies"></div>
-            </div>
-        </section>
-
-    </main>
+        <footer class="player-footer">
+            <p class="player-message" id="playerMessage" role="status" aria-live="polite"></p>
+        </footer>
+    </section>
 
     <script>
         (() => {
-            const GRID_SIZE = 20;
-            const STEP_MS = 135;
-            const DIRECTIONS = {
-                up: { x: 0, y: -1 },
-                right: { x: 1, y: 0 },
-                down: { x: 0, y: 1 },
-                left: { x: -1, y: 0 }
-            };
-            const canvas = document.getElementById('gameCanvas');
-            const context = canvas.getContext('2d');
-            const board = document.getElementById('gameBoard');
-            const scoreOutput = document.getElementById('score');
-            const bestOutput = document.getElementById('bestScore');
-            const pauseButton = document.getElementById('pauseButton');
-            const overlay = document.getElementById('boardOverlay');
-            const overlayTitle = document.getElementById('overlayTitle');
-            const overlayCopy = document.getElementById('overlayCopy');
-            const overlayButton = document.getElementById('overlayButton');
-            const installButton = document.getElementById('installButton');
-            let snake;
-            let direction;
-            let nextDirection;
-            let food;
-            let score;
-            let bestScore = Number(localStorage.getItem('pocket-snake-best') || 0);
-            let running = true;
-            let ended = false;
-            let gameStarted = false;
-            let previousFrame = 0;
-            let elapsed = 0;
-            let deferredInstallPrompt;
-            let swipeStart = null;
-            let snakePausedForNav = false;
-
-            const app = document.getElementById('app');
-            const homeView = document.getElementById('homeView');
-            const snakeView = document.getElementById('snakeView');
-            const riverView = document.getElementById('riverView');
-            const riverBoard = document.getElementById('riverBoard');
-            const riverCanvas = document.getElementById('riverCanvas');
-            const riverContext = riverCanvas.getContext('2d');
-            const riverScoreOutput = document.getElementById('riverScore');
-            const riverFuelOutput = document.getElementById('riverFuelValue');
-            const riverFuelBar = document.getElementById('riverFuelBar');
-            const riverHealthOutput = document.getElementById('riverHealthValue');
-            const riverHealthBar = document.getElementById('riverHealthBar');
-            const riverLevelOutput = document.getElementById('riverLevelOutput');
-            const riverWeaponOutput = document.getElementById('riverWeaponOutput');
-            const riverOverlay = document.getElementById('riverOverlay');
-            const riverOverlayTitle = document.getElementById('riverOverlayTitle');
-            const riverOverlayCopy = document.getElementById('riverOverlayCopy');
-            const riverOverlayButton = document.getElementById('riverOverlayButton');
-            const riverPauseButton = document.getElementById('riverPauseButton');
-            const riverSoundButton = document.getElementById('riverSoundButton');
-            const pianoView = document.getElementById('pianoView');
-            const pianoWater = document.getElementById('pianoWater');
-            const pianoCanvas = document.getElementById('pianoCanvas');
-            const pianoContext = pianoCanvas.getContext('2d');
-            const pianoSoundButton = document.getElementById('pianoSoundButton');
-            const moviesView = document.getElementById('moviesView');
-            const moviesStatus = document.getElementById('moviesStatus');
-            const moviesList = document.getElementById('moviesList');
-            const moviesPlayer = document.getElementById('moviesPlayer');
-            const movieOpenVlc = document.getElementById('movieOpenVlc');
-            const moviesRefreshButton = document.getElementById('moviesRefreshButton');
-            const tvMode = /web0s|webos|tizen|smart-tv|smarttv/i.test(navigator.userAgent) ||
-                /(?:^|[?&])tv(?:=1|%3d1)(?:&|$)/i.test(location.search);
-            app.classList.toggle('tv-mode', tvMode);
-            if (tvMode) homeView.querySelector('[data-open-game="movies"]').focus();
-            let moviesLoaded = false;
-            let moviesLoading = false;
-            let movieNames = [];
-            let movieSubtitleUrl = null;
-            let movieLoadToken = 0;
-            let selectedMovieUrl = null;
-            let selectedMovieSubtitleUrl = null;
+            const libraryStatus = document.getElementById('libraryStatus');
+            const movieGrid = document.getElementById('movieGrid');
+            const emptyState = document.getElementById('emptyState');
+            const emptyTitle = document.getElementById('emptyTitle');
+            const emptyMessage = document.getElementById('emptyMessage');
+            const searchInput = document.getElementById('searchInput');
+            const refreshButton = document.getElementById('refreshButton');
+            const playerOverlay = document.getElementById('playerOverlay');
+            const playerTitle = document.getElementById('playerTitle');
+            const playerMessage = document.getElementById('playerMessage');
+            const moviePlayer = document.getElementById('moviePlayer');
+            const closePlayerButton = document.getElementById('closePlayerButton');
+            const openVlcButton = document.getElementById('openVlcButton');
             const movieExtensions = new Set(['mp4', 'm4v', 'mov', 'mkv', 'webm', 'ogv', 'ogg']);
             const imageExtensions = new Set(['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
-            const movieTitleNoise = new Set([
+            const titleNoise = new Set([
                 '1080p', '2160p', '720p', '480p', '4k', 'aac', 'avc', 'bdrip',
                 'bluray', 'brrip', 'dts', 'dvdrip', 'h264', 'h265', 'hdr',
                 'hdr10', 'hevc', 'proper', 'repack', 'web', 'webrip', 'x264', 'x265'
             ]);
-            let riverWidth = 0;
-            let riverHeight = 0;
-            let riverPlayerX = 0.5;
-            let riverPlayerYPosition = 0.78;
-            let riverDistance = 0;
-            let riverScore = 0;
-            let riverBonusScore = 0;
-            let riverFuel = 100;
-            let riverPlayerHealth = 5;
-            let riverPlayerMaxHealth = 5;
-            let riverDamageCooldown = 0;
-            let riverLevel = 1;
-            let riverLevelElapsed = 0;
-            let riverLevelDuration = 30;
-            let riverObjects = [];
-            let riverShots = [];
-            let riverEnemyShots = [];
-            let riverBossShots = [];
-            let riverBoss = null;
-            let riverBombs = 5;
-            let riverBombBlast = null;
-            let riverShipKills = 0;
-            let riverNextSpawn = 0;
-            let riverShotCooldown = 0;
-            let riverRunning = false;
-            let riverStarted = false;
-            let riverEnded = false;
-            let riverPausedForNav = false;
-            let riverPreviousFrame = 0;
-            let riverSoundEnabled = true;
-            let riverAudioContext = null;
-            let riverAmbientGain = null;
-            let riverEngineGain = null;
-            const riverInput = { left: false, right: false, up: false, down: false, fire: false };
-            const pianoWhiteNotes = [0, 2, 4, 5, 7, 9, 11];
-            const pianoNoteNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-            const pianoBlackAfter = new Set([0, 1, 3, 4, 5]);
-            const pianoActivePointers = new Map();
-            const pianoRipples = [];
-            let pianoAudioContext = null;
-            let pianoMasterGain = null;
-            let pianoSoundEnabled = true;
-            let pianoWidth = 0;
-            let pianoHeight = 0;
-            let pianoPreviousFrame = 0;
+            const forcedTvMode = /(?:^|[?&])tv(?:=1|%3d1)(?:&|$)/i.test(location.search);
+            const tvMode = /web0s|webos|tizen|smart-tv|smarttv/i.test(navigator.userAgent) || forcedTvMode;
+            let movies = [];
+            let subtitleUrl = null;
+            let currentMovieUrl = null;
+            let currentSubtitleUrl = null;
+            let currentMovie = null;
+            let returnFocusTarget = null;
+            let playbackToken = 0;
 
-            function updatePianoSoundButton() {
-                pianoSoundButton.textContent = pianoSoundEnabled ? '🔊' : '🔇';
-                pianoSoundButton.setAttribute('aria-pressed', String(pianoSoundEnabled));
-                pianoSoundButton.setAttribute(
-                    'aria-label',
-                    pianoSoundEnabled ? 'Mute piano sound' : 'Enable piano sound'
-                );
+            if (tvMode) document.documentElement.classList.add('tv-mode');
+
+            function setLibraryStatus(message, isError = false) {
+                libraryStatus.textContent = message;
+                libraryStatus.classList.toggle('error', isError);
             }
 
-            function setPianoVolume() {
-                if (!pianoAudioContext || !pianoMasterGain) return;
-                pianoMasterGain.gain.cancelScheduledValues(pianoAudioContext.currentTime);
-                pianoMasterGain.gain.setTargetAtTime(
-                    pianoSoundEnabled ? 0.42 : 0,
-                    pianoAudioContext.currentTime,
-                    0.035
-                );
+            function encodePath(path) {
+                return path.split('/').map(encodeURIComponent).join('/');
             }
 
-            function initializePianoAudio() {
-                if (pianoAudioContext || !pianoSoundEnabled) return;
-                const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextConstructor) {
-                    pianoSoundEnabled = false;
-                    updatePianoSoundButton();
-                    console.error('Web Audio is not supported in this browser.');
-                    return;
-                }
-                try {
-                    pianoAudioContext = new AudioContextConstructor();
-                    pianoMasterGain = pianoAudioContext.createGain();
-                    pianoMasterGain.gain.value = 0.42;
-                    pianoMasterGain.connect(pianoAudioContext.destination);
-                } catch (error) {
-                    console.error('Could not initialize Water Piano audio:', error);
-                    pianoSoundEnabled = false;
-                    updatePianoSoundButton();
-                }
+            function movieUrl(path) {
+                return new URL(`/movies/${encodePath(path)}`, location.origin);
             }
 
-            function resumePianoAudioFromGesture() {
-                if (!pianoAudioContext) return Promise.resolve();
-                if (pianoAudioContext.state === 'running') return Promise.resolve();
+            function fileStem(path) {
+                const name = path.split('/').pop();
+                const extensionIndex = name.lastIndexOf('.');
+                return extensionIndex > 0 ? name.slice(0, extensionIndex) : name;
+            }
 
-                try {
-                    const resumePromise = pianoAudioContext.resume();
-                    const unlockSource = pianoAudioContext.createBufferSource();
-                    unlockSource.buffer = pianoAudioContext.createBuffer(
-                        1,
-                        1,
-                        pianoAudioContext.sampleRate
+            function titleTokens(path) {
+                return fileStem(path)
+                    .replace(/\b(19|20)\d{2}\b/g, ' ')
+                    .toLowerCase()
+                    .split(/[^a-z0-9]+/)
+                    .filter((token) => token && !titleNoise.has(token));
+            }
+
+            function titleMatchScore(firstTokens, secondTokens) {
+                if (!firstTokens.length || !secondTokens.length) return 0;
+                const secondSet = new Set(secondTokens);
+                const overlap = new Set(firstTokens.filter((token) => secondSet.has(token)));
+                return overlap.size / Math.max(firstTokens.length, secondSet.size);
+            }
+
+            function findPoster(movie, directory) {
+                const movieTokens = titleTokens(movie.path);
+                const directoryTokens = titleTokens(directory.name);
+                let bestImage = null;
+                let bestScore = 0;
+                directory.images.forEach((imagePath) => {
+                    const imageTokens = titleTokens(imagePath);
+                    const score = Math.max(
+                        titleMatchScore(movieTokens, imageTokens),
+                        titleMatchScore(directoryTokens, imageTokens)
                     );
-                    unlockSource.connect(pianoAudioContext.destination);
-                    unlockSource.start();
-                    return resumePromise.then(() => {
-                        if (pianoAudioContext.state !== 'running') {
-                            throw new Error('The browser kept the audio context suspended.');
-                        }
-                        setPianoVolume();
-                    });
-                } catch (error) {
-                    return Promise.reject(error);
-                }
+                    if (score > bestScore) {
+                        bestImage = imagePath;
+                        bestScore = score;
+                    }
+                });
+                if (bestScore >= 0.5) return bestImage;
+                return directory.images.length === 1 ? directory.images[0] : null;
             }
 
-            function playPianoNote(midiNote) {
-                if (!pianoSoundEnabled || !pianoAudioContext || !pianoMasterGain) return null;
-                const voice = { gain: null, oscillators: [], released: false };
-                const startVoice = () => {
-                    if (!pianoSoundEnabled || pianoAudioContext.state !== 'running') return;
-                    const now = pianoAudioContext.currentTime;
-                    const fundamental = 440 * (2 ** ((midiNote - 69) / 12));
-                    const voiceGain = pianoAudioContext.createGain();
-                    voiceGain.gain.setValueAtTime(0.0001, now);
-                    voiceGain.gain.exponentialRampToValueAtTime(0.2, now + 0.012);
-                    if (voice.released) {
-                        voiceGain.gain.setTargetAtTime(0.0001, now + 0.035, 0.045);
-                    } else {
-                        voiceGain.gain.exponentialRampToValueAtTime(0.045, now + 0.42);
-                    }
-                    voiceGain.connect(pianoMasterGain);
+            function displayTitle(path) {
+                return fileStem(path).replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
+            }
 
-                    const partials = [
-                        { ratio: 1, level: 0.62, type: 'triangle' },
-                        { ratio: 2, level: 0.22, type: 'sine' },
-                        { ratio: 3, level: 0.1, type: 'sine' },
-                        { ratio: 4, level: 0.045, type: 'sine' }
-                    ];
-                    voice.gain = voiceGain;
-                    voice.oscillators = partials.map((partial) => {
-                        const oscillator = pianoAudioContext.createOscillator();
-                        const partialGain = pianoAudioContext.createGain();
-                        oscillator.type = partial.type;
-                        oscillator.frequency.setValueAtTime(fundamental * partial.ratio, now);
-                        partialGain.gain.value = partial.level;
-                        oscillator.connect(partialGain);
-                        partialGain.connect(voiceGain);
-                        oscillator.start(now);
-                        if (voice.released) oscillator.stop(now + 0.28);
-                        return oscillator;
-                    });
-                };
+            function setEmptyState(title, message) {
+                emptyTitle.textContent = title;
+                emptyMessage.textContent = message;
+                emptyState.hidden = false;
+                movieGrid.hidden = true;
+            }
 
-                if (pianoAudioContext.state === 'running') {
-                    startVoice();
+            function filterMovies() {
+                const query = searchInput.value.trim().toLocaleLowerCase();
+                let visibleCount = 0;
+                movies.forEach((movie) => {
+                    const visible = !query || movie.searchText.includes(query);
+                    movie.card.hidden = !visible;
+                    if (visible) visibleCount += 1;
+                });
+                if (!movies.length) return;
+                if (visibleCount) {
+                    emptyState.hidden = true;
+                    movieGrid.hidden = false;
                 } else {
-                    resumePianoAudioFromGesture()
-                        .then(startVoice)
-                        .catch((error) => console.error('Could not start Water Piano audio:', error));
+                    setEmptyState('No matches', `No movies match “${searchInput.value.trim()}”. Try a different title.`);
                 }
-                return voice;
-            }
-
-            function releasePianoVoice(voice) {
-                if (!voice) return;
-                voice.released = true;
-                if (!voice.gain || !pianoAudioContext) return;
-                const now = pianoAudioContext.currentTime;
-                voice.gain.gain.cancelScheduledValues(now);
-                voice.gain.gain.setTargetAtTime(0.0001, now, 0.055);
-                voice.oscillators.forEach((oscillator) => oscillator.stop(now + 0.32));
-            }
-
-            function pianoNoteAt(clientX, clientY) {
-                const bounds = pianoWater.getBoundingClientRect();
-                const x = Math.max(0, Math.min(bounds.width - 0.01, clientX - bounds.left));
-                const y = Math.max(0, Math.min(bounds.height, clientY - bounds.top));
-                const whiteKeyWidth = bounds.width / 15;
-                const keyIndex = Math.min(14, Math.floor(x / whiteKeyWidth));
-                const withinKey = (x - keyIndex * whiteKeyWidth) / whiteKeyWidth;
-                const octave = Math.floor(keyIndex / 7);
-                const whiteDegree = keyIndex % 7;
-                const whiteMidi = 60 + octave * 12 + pianoWhiteNotes[whiteDegree];
-                const blackKeyTouch = keyIndex < 14 &&
-                    pianoBlackAfter.has(whiteDegree) &&
-                    withinKey > 0.7 &&
-                    y < bounds.height * 0.58;
-                return blackKeyTouch ? whiteMidi + 1 : whiteMidi;
-            }
-
-            function startPianoPointer(event) {
-                event.preventDefault();
-                initializePianoAudio();
-                const midiNote = pianoNoteAt(event.clientX, event.clientY);
-                const bounds = pianoWater.getBoundingClientRect();
-                const lastPosition = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-                const voice = playPianoNote(midiNote);
-                pianoActivePointers.set(event.pointerId, { midiNote, voice, lastPosition });
-                pianoRipples.push({
-                    ...lastPosition,
-                    age: 0,
-                    midiNote
-                });
-                pianoWater.setPointerCapture(event.pointerId);
-                drawPiano();
-            }
-
-            function movePianoPointer(event) {
-                const active = pianoActivePointers.get(event.pointerId);
-                if (!active) return;
-                const midiNote = pianoNoteAt(event.clientX, event.clientY);
-                if (midiNote === active.midiNote) return;
-                releasePianoVoice(active.voice);
-                active.midiNote = midiNote;
-                active.voice = playPianoNote(midiNote);
-                const bounds = pianoWater.getBoundingClientRect();
-                active.lastPosition = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-                pianoRipples.push({
-                    ...active.lastPosition,
-                    age: 0,
-                    midiNote
-                });
-                drawPiano();
-            }
-
-            function endPianoPointer(event) {
-                const active = pianoActivePointers.get(event.pointerId);
-                if (!active) return;
-                releasePianoVoice(active.voice);
-                pianoActivePointers.delete(event.pointerId);
-            }
-
-            function releaseAllPianoPointers() {
-                pianoActivePointers.forEach((active) => releasePianoVoice(active.voice));
-                pianoActivePointers.clear();
-            }
-
-            function togglePianoSound() {
-                pianoSoundEnabled = !pianoSoundEnabled;
-                updatePianoSoundButton();
-                if (pianoSoundEnabled) {
-                    initializePianoAudio();
-                    if (pianoAudioContext) {
-                        pianoAudioContext.resume()
-                            .then(setPianoVolume)
-                            .catch((error) => console.error('Could not resume Water Piano audio:', error));
-                    }
-                } else {
-                    releaseAllPianoPointers();
-                    setPianoVolume();
-                }
-            }
-
-            function resizePianoCanvas() {
-                const bounds = pianoWater.getBoundingClientRect();
-                if (!bounds.width || !bounds.height) return;
-                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-                pianoWidth = bounds.width;
-                pianoHeight = bounds.height;
-                pianoCanvas.width = Math.round(pianoWidth * pixelRatio);
-                pianoCanvas.height = Math.round(pianoHeight * pixelRatio);
-                pianoContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-                drawPiano();
-            }
-
-            function drawPiano(deltaSeconds = 0) {
-                if (!pianoWidth || !pianoHeight) return;
-                const ctx = pianoContext;
-                const background = ctx.createLinearGradient(0, 0, pianoWidth, pianoHeight);
-                background.addColorStop(0, '#15434b');
-                background.addColorStop(0.55, '#1e6870');
-                background.addColorStop(1, '#123740');
-                ctx.fillStyle = background;
-                ctx.fillRect(0, 0, pianoWidth, pianoHeight);
-
-                const glow = ctx.createRadialGradient(
-                    pianoWidth * 0.52,
-                    pianoHeight * 0.36,
-                    0,
-                    pianoWidth * 0.52,
-                    pianoHeight * 0.36,
-                    Math.max(pianoWidth, pianoHeight) * 0.8
-                );
-                glow.addColorStop(0, 'rgba(177, 235, 219, 0.12)');
-                glow.addColorStop(1, 'rgba(16, 43, 53, 0)');
-                ctx.fillStyle = glow;
-                ctx.fillRect(0, 0, pianoWidth, pianoHeight);
-
-                const whiteKeyWidth = pianoWidth / 15;
-                ctx.lineWidth = 1;
-                ctx.strokeStyle = 'rgba(212, 244, 227, 0.15)';
-                for (let index = 1; index < 15; index += 1) {
-                    const x = index * whiteKeyWidth;
-                    ctx.beginPath();
-                    ctx.moveTo(x, 0);
-                    ctx.lineTo(x, pianoHeight);
-                    ctx.stroke();
-                }
-
-                ctx.fillStyle = 'rgba(10, 36, 44, 0.28)';
-                for (let index = 0; index < 14; index += 1) {
-                    if (!pianoBlackAfter.has(index % 7)) continue;
-                    const x = (index + 1) * whiteKeyWidth;
-                    ctx.beginPath();
-                    ctx.roundRect(x - whiteKeyWidth * 0.18, 0, whiteKeyWidth * 0.36, pianoHeight * 0.58, 8);
-                    ctx.fill();
-                }
-
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'bottom';
-                ctx.font = '11px ui-monospace, monospace';
-                for (let index = 0; index < 15; index += 1) {
-                    const midi = 60 + Math.floor(index / 7) * 12 + pianoWhiteNotes[index % 7];
-                    const label = `${pianoNoteNames[midi % 12]}${Math.floor(midi / 12) - 1}`;
-                    ctx.fillStyle = 'rgba(222, 247, 232, 0.52)';
-                    ctx.fillText(label, (index + 0.5) * whiteKeyWidth, pianoHeight - 14);
-                }
-
-                pianoRipples.forEach((ripple) => {
-                    ripple.age += deltaSeconds;
-                    const progress = Math.min(1, ripple.age / 1.15);
-                    const radius = 8 + progress * Math.min(pianoWidth, pianoHeight) * 0.16;
-                    const alpha = (1 - progress) * 0.55;
-                    ctx.strokeStyle = `rgba(218, 249, 235, ${alpha})`;
-                    ctx.lineWidth = Math.max(1, 3 - progress * 2);
-                    for (let ring = 0; ring < 3; ring += 1) {
-                        ctx.beginPath();
-                        ctx.ellipse(
-                            ripple.x,
-                            ripple.y,
-                            radius + ring * 9,
-                            (radius + ring * 9) * 0.38,
-                            0,
-                            0,
-                            Math.PI * 2
-                        );
-                        ctx.stroke();
-                    }
-                    ctx.fillStyle = `rgba(244, 255, 242, ${alpha * 0.85})`;
-                    ctx.beginPath();
-                    ctx.arc(ripple.x, ripple.y, 3, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-                while (pianoRipples.length && pianoRipples[0].age >= 1.15) pianoRipples.shift();
-
-                pianoActivePointers.forEach((active) => {
-                    if (!active.lastPosition) return;
-                    ctx.fillStyle = 'rgba(240, 255, 241, 0.82)';
-                    ctx.font = 'bold 12px ui-monospace, monospace';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    const label = `${pianoNoteNames[active.midiNote % 12]}${Math.floor(active.midiNote / 12) - 1}`;
-                    ctx.fillText(label, active.lastPosition.x, active.lastPosition.y - 22);
-                });
-            }
-
-            function updateRiverSoundButton() {
-                riverSoundButton.textContent = riverSoundEnabled ? '🔊' : '🔇';
-                riverSoundButton.setAttribute('aria-pressed', String(riverSoundEnabled));
-                riverSoundButton.setAttribute(
-                    'aria-label',
-                    riverSoundEnabled ? 'Mute River Run sound' : 'Enable River Run sound'
+                setLibraryStatus(
+                    query
+                        ? `${visibleCount} of ${movies.length} movies`
+                        : `${movies.length} movie${movies.length === 1 ? '' : 's'} in your library`
                 );
             }
 
-            function setRiverAmbience() {
-                if (!riverAudioContext || !riverAmbientGain || !riverEngineGain) return;
-                const now = riverAudioContext.currentTime;
-                const volume = riverSoundEnabled && riverRunning ? 1 : 0;
-                riverAmbientGain.gain.cancelScheduledValues(now);
-                riverAmbientGain.gain.setTargetAtTime(volume * 0.035, now, 0.18);
-                riverEngineGain.gain.cancelScheduledValues(now);
-                riverEngineGain.gain.setTargetAtTime(volume * 0.018, now, 0.18);
-            }
+            function createMovieCard(movie, directory) {
+                const title = displayTitle(movie.path);
+                const button = document.createElement('button');
+                button.className = 'movie-card';
+                button.type = 'button';
+                button.setAttribute('aria-label', `Play ${title}`);
+                button.title = movie.path;
+                button.dataset.search = `${title} ${movie.path}`.toLocaleLowerCase();
 
-            function initializeRiverAudio() {
-                if (riverAudioContext || !riverSoundEnabled) return;
-                const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextConstructor) {
-                    riverSoundEnabled = false;
-                    updateRiverSoundButton();
-                    console.error('Web Audio is not supported in this browser.');
-                    return;
+                const poster = document.createElement('span');
+                poster.className = 'poster';
+                const placeholder = document.createElement('span');
+                placeholder.className = 'poster-placeholder';
+                placeholder.setAttribute('aria-hidden', 'true');
+                placeholder.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.4"/><path d="m10 8 6 4-6 4V8Z" fill="currentColor"/></svg>';
+                poster.append(placeholder);
+
+                const posterPath = findPoster(movie, directory);
+                if (posterPath) {
+                    const image = document.createElement('img');
+                    image.className = 'poster-image';
+                    image.alt = '';
+                    image.loading = 'lazy';
+                    image.addEventListener('error', () => {
+                        image.dataset.failed = 'true';
+                    }, { once: true });
+                    image.src = movieUrl(posterPath).href;
+                    poster.append(image);
                 }
 
-                try {
-                    riverAudioContext = new AudioContextConstructor();
-                    const sampleCount = riverAudioContext.sampleRate * 2;
-                    const noiseBuffer = riverAudioContext.createBuffer(
-                        1,
-                        sampleCount,
-                        riverAudioContext.sampleRate
-                    );
-                    const noiseData = noiseBuffer.getChannelData(0);
-                    for (let index = 0; index < sampleCount; index += 1) {
-                        noiseData[index] = (Math.random() * 2 - 1) * 0.35;
-                    }
+                const shade = document.createElement('span');
+                shade.className = 'poster-shade';
+                shade.setAttribute('aria-hidden', 'true');
+                const playIndicator = document.createElement('span');
+                playIndicator.className = 'play-indicator';
+                playIndicator.setAttribute('aria-hidden', 'true');
+                playIndicator.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>';
+                poster.append(shade, playIndicator);
 
-                    const waterSource = riverAudioContext.createBufferSource();
-                    waterSource.buffer = noiseBuffer;
-                    waterSource.loop = true;
-                    const waterFilter = riverAudioContext.createBiquadFilter();
-                    waterFilter.type = 'lowpass';
-                    waterFilter.frequency.value = 420;
-                    riverAmbientGain = riverAudioContext.createGain();
-                    riverAmbientGain.gain.value = 0;
-                    waterSource.connect(waterFilter);
-                    waterFilter.connect(riverAmbientGain);
-                    riverAmbientGain.connect(riverAudioContext.destination);
-                    waterSource.start();
-
-                    const engineOscillator = riverAudioContext.createOscillator();
-                    engineOscillator.type = 'sawtooth';
-                    engineOscillator.frequency.value = 62;
-                    const engineFilter = riverAudioContext.createBiquadFilter();
-                    engineFilter.type = 'lowpass';
-                    engineFilter.frequency.value = 150;
-                    riverEngineGain = riverAudioContext.createGain();
-                    riverEngineGain.gain.value = 0;
-                    engineOscillator.connect(engineFilter);
-                    engineFilter.connect(riverEngineGain);
-                    riverEngineGain.connect(riverAudioContext.destination);
-                    engineOscillator.start();
-
-                    const vibration = riverAudioContext.createOscillator();
-                    vibration.type = 'triangle';
-                    vibration.frequency.value = 3.2;
-                    const vibrationDepth = riverAudioContext.createGain();
-                    vibrationDepth.gain.value = 5;
-                    vibration.connect(vibrationDepth);
-                    vibrationDepth.connect(engineOscillator.frequency);
-                    vibration.start();
-
-                    setRiverAmbience();
-                } catch (error) {
-                    console.error('Could not initialize River Run audio:', error);
-                    riverSoundEnabled = false;
-                    updateRiverSoundButton();
-                }
-            }
-
-            function playRiverTone(frequency, endFrequency, duration, waveform, volume) {
-                if (!riverSoundEnabled || !riverAudioContext || riverAudioContext.state !== 'running') return;
-                const now = riverAudioContext.currentTime;
-                const oscillator = riverAudioContext.createOscillator();
-                const gain = riverAudioContext.createGain();
-                oscillator.type = waveform;
-                oscillator.frequency.setValueAtTime(frequency, now);
-                oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), now + duration);
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-                oscillator.connect(gain);
-                gain.connect(riverAudioContext.destination);
-                oscillator.start(now);
-                oscillator.stop(now + duration + 0.02);
-            }
-
-            function playRiverSound(effect) {
-                if (!riverSoundEnabled || !riverAudioContext || riverAudioContext.state !== 'running') return;
-                if (effect === 'shot') {
-                    playRiverTone(620, 250, 0.09, 'square', 0.035);
-                } else if (effect === 'fuel') {
-                    playRiverTone(440, 880, 0.22, 'sine', 0.08);
-                    window.setTimeout(() => playRiverTone(660, 1050, 0.2, 'sine', 0.055), 90);
-                } else if (effect === 'hit') {
-                    playRiverTone(180, 45, 0.38, 'sawtooth', 0.11);
-                }
-            }
-
-            function toggleRiverSound() {
-                riverSoundEnabled = !riverSoundEnabled;
-                updateRiverSoundButton();
-                if (riverSoundEnabled) {
-                    initializeRiverAudio();
-                    if (riverAudioContext) {
-                        riverAudioContext.resume()
-                            .then(setRiverAmbience)
-                            .catch((error) => console.error('Could not resume River Run audio:', error));
-                    }
-                } else {
-                    setRiverAmbience();
-                }
-            }
-
-            function riverPlayerY() {
-                return riverHeight * riverPlayerYPosition;
-            }
-
-            function nextRiverLevelDuration() {
-                return 30 + Math.floor(Math.random() * 6);
-            }
-
-            function riverWeaponProfile() {
-                const level = riverLevel + Math.floor(riverShipKills / 3);
-                return {
-                    level,
-                    bulletCount: Math.min(7, level),
-                    damage: 2 + Math.floor((level - 1) / 4),
-                    cooldown: Math.max(
-                        0.19,
-                        0.3 - Math.floor((level - 1) / 4) * 0.02
-                    )
-                };
-            }
-
-            function riverWeaponAngles(bulletCount) {
-                if (bulletCount === 1) return [0];
-                const angleStep = Math.min(0.14, 0.64 / (bulletCount - 1));
-                return Array.from(
-                    { length: bulletCount },
-                    (_, index) => (index - (bulletCount - 1) / 2) * angleStep
-                );
-            }
-
-            function riverBoundsAt(distance) {
-                const center = riverWidth * (
-                    0.5 +
-                    Math.sin(distance * 0.0032) * 0.16 +
-                    Math.sin(distance * 0.00115 + 1.7) * 0.085
-                );
-                const baseHalfWidth = riverWidth * (
-                    0.31 + Math.sin(distance * 0.0018 + 0.5) * 0.055
-                );
-                const minimumHalfWidth = riverWidth * Math.max(0.15, 0.185 - Math.min(0.035, (riverLevel - 1) * 0.001));
-                const pinch = Math.max(0, Math.sin(distance * 0.00075)) ** 3;
-                const halfWidth = baseHalfWidth - (baseHalfWidth - minimumHalfWidth) * pinch;
-                return { left: center - halfWidth, right: center + halfWidth, center };
-            }
-
-            function resizeRiverCanvas() {
-                const bounds = riverBoard.getBoundingClientRect();
-                if (!bounds.width || !bounds.height) return;
-                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-                if (riverBoss && riverWidth && riverHeight) {
-                    riverBoss.x = riverBoss.x / riverWidth * bounds.width;
-                    riverBoss.y = riverBoss.y / riverHeight * bounds.height;
-                }
-                riverWidth = bounds.width;
-                riverHeight = bounds.height;
-                riverCanvas.width = Math.round(riverWidth * pixelRatio);
-                riverCanvas.height = Math.round(riverHeight * pixelRatio);
-                riverContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-                drawRiver();
-            }
-
-            function updateRiverHud() {
-                riverScoreOutput.value = String(riverScore);
-                riverScoreOutput.textContent = riverScoreOutput.value;
-                const displayedFuel = Math.max(0, Math.ceil(riverFuel));
-                riverFuelOutput.value = `${displayedFuel}%`;
-                riverFuelOutput.textContent = riverFuelOutput.value;
-                riverFuelBar.style.width = `${displayedFuel}%`;
-                riverFuelBar.style.backgroundColor = displayedFuel < 25 ? '#ff806b' : '#b7f36b';
-                riverHealthOutput.value = `${riverPlayerHealth}/${riverPlayerMaxHealth}`;
-                riverHealthOutput.textContent = riverHealthOutput.value;
-                riverHealthBar.style.width = `${riverPlayerHealth / riverPlayerMaxHealth * 100}%`;
-                riverHealthBar.style.backgroundColor = riverPlayerHealth <= 2 ? '#ff554f' : '#ff806b';
-                const weaponLevel = riverWeaponProfile().level;
-                const secondsLeft = Math.max(0, Math.ceil(riverLevelDuration - riverLevelElapsed));
-                const timeLeft = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
-                riverLevelOutput.value = riverBoss ? `BOSS ${riverLevel}` : `${riverLevel} · ${timeLeft}`;
-                riverLevelOutput.textContent = riverLevelOutput.value;
-                riverWeaponOutput.value = `LV ${weaponLevel}`;
-                riverWeaponOutput.textContent = riverWeaponOutput.value;
-            }
-
-            function resetRiverRun() {
-                riverPlayerX = riverWidth ? riverBoundsAt(0).center / riverWidth : 0.5;
-                riverPlayerYPosition = 0.78;
-                riverDistance = 0;
-                riverScore = 0;
-                riverBonusScore = 0;
-                riverFuel = 100;
-                riverPlayerHealth = riverPlayerMaxHealth;
-                riverDamageCooldown = 0;
-                riverLevel = 1;
-                riverLevelElapsed = 0;
-                riverLevelDuration = nextRiverLevelDuration();
-                riverObjects = [];
-                riverShots = [];
-                riverEnemyShots = [];
-                riverBossShots = [];
-                riverBoss = null;
-                riverBombs = 5;
-                riverBombBlast = null;
-                riverShipKills = 0;
-                riverNextSpawn = riverHeight + 80;
-                riverShotCooldown = 0;
-                riverRunning = false;
-                riverStarted = false;
-                riverEnded = false;
-                riverPreviousFrame = 0;
-                riverInput.left = false;
-                riverInput.right = false;
-                riverInput.up = false;
-                riverInput.down = false;
-                riverInput.fire = false;
-                riverOverlayTitle.textContent = 'RIVER RUN';
-                riverOverlayCopy.textContent = 'Survive each 30-35 second level, then defeat its battleship commander. The river narrows, and enemy ships get stronger as you advance.';
-                riverOverlayButton.textContent = 'START RUN';
-                riverPauseButton.disabled = true;
-                riverPauseButton.textContent = 'Ⅱ';
-                riverOverlay.hidden = false;
-                document.querySelectorAll('.river-control-button').forEach((button) => button.classList.remove('pressed'));
-                setRiverAmbience();
-                updateRiverHud();
-                drawRiver();
-            }
-
-            function startRiverRun() {
-                initializeRiverAudio();
-                if (riverAudioContext && riverAudioContext.state !== 'running') {
-                    riverAudioContext.resume()
-                        .then(setRiverAmbience)
-                        .catch((error) => console.error('Could not resume River Run audio:', error));
-                }
-                if (riverEnded || !riverStarted) {
-                    resetRiverRun();
-                    riverStarted = true;
-                }
-                riverRunning = true;
-                riverEnded = false;
-                riverPausedForNav = false;
-                riverPreviousFrame = 0;
-                riverOverlay.hidden = true;
-                riverPauseButton.disabled = false;
-                riverPauseButton.setAttribute('aria-label', 'Pause River Run');
-                riverPauseButton.textContent = 'Ⅱ';
-                setRiverAmbience();
-                drawRiver();
-            }
-
-            function pauseRiverRun(navigating = false) {
-                if (!riverRunning) return;
-                riverRunning = false;
-                riverInput.left = false;
-                riverInput.right = false;
-                riverInput.up = false;
-                riverInput.down = false;
-                riverInput.fire = false;
-                document.querySelectorAll('.river-control-button').forEach((button) => button.classList.remove('pressed'));
-                setRiverAmbience();
-                if (navigating) {
-                    riverPausedForNav = true;
-                    return;
-                }
-                riverOverlayTitle.textContent = 'PAUSED';
-                riverOverlayCopy.textContent = 'Your boat is waiting. Resume when you are ready.';
-                riverOverlayButton.textContent = 'RESUME';
-                riverOverlay.hidden = false;
-                riverPauseButton.setAttribute('aria-label', 'Resume River Run');
-                riverPauseButton.textContent = '▶';
-            }
-
-            function endRiverRun(message) {
-                if (riverEnded) return;
-                riverRunning = false;
-                riverEnded = true;
-                riverInput.left = false;
-                riverInput.right = false;
-                riverInput.up = false;
-                riverInput.down = false;
-                riverInput.fire = false;
-                setRiverAmbience();
-                playRiverSound('hit');
-                riverOverlayTitle.textContent = 'RUN OVER';
-                riverOverlayCopy.textContent = `${message} Score: ${riverScore}.`;
-                riverOverlayButton.textContent = 'TRY AGAIN';
-                riverOverlay.hidden = false;
-                riverPauseButton.disabled = true;
-                riverPauseButton.setAttribute('aria-label', 'Pause River Run');
-                riverPauseButton.textContent = 'Ⅱ';
-                document.querySelectorAll('.river-control-button').forEach((button) => button.classList.remove('pressed'));
-            }
-
-            function damageRiverPlayer(message) {
-                if (riverDamageCooldown > 0 || riverEnded) return false;
-                riverPlayerHealth = Math.max(0, riverPlayerHealth - 1);
-                riverDamageCooldown = 0.9;
-                playRiverSound('hit');
-                if (riverPlayerHealth === 0) endRiverRun(message);
-                updateRiverHud();
-                return true;
-            }
-
-            function rewardRiverShipKill(score) {
-                riverShipKills += 1;
-                riverBonusScore += score;
-                riverScore += score;
-                if (riverShipKills % 3 === 0 && riverPlayerHealth < riverPlayerMaxHealth) {
-                    riverPlayerHealth += 1;
-                    playRiverSound('fuel');
-                }
-            }
-
-            function useRiverBomb() {
-                if (!riverRunning || riverBombs <= 0) return;
-                riverBombs -= 1;
-                riverEnemyShots = [];
-                riverBossShots = [];
-                riverShots = [];
-                riverBombBlast = { age: 0 };
-
-                if (riverBoss) {
-                    defeatRiverBoss();
-                } else {
-                    riverObjects.forEach((object) => {
-                        if (object.type === 'battleship') rewardRiverShipKill(300);
-                        else if (object.type === 'target') rewardRiverShipKill(100);
-                    });
-                    riverObjects = riverObjects.filter((object) => object.type === 'fuel');
-                }
-                playRiverSound('hit');
-                updateRiverHud();
-            }
-
-            function spawnRiverObject() {
-                const roll = Math.random();
-                const battleshipChance = 0.15 + Math.min(0.2, (riverLevel - 1) * 0.008);
-                const type = roll < 0.09 ? 'fuel'
-                    : roll < 0.09 + battleshipChance ? 'battleship'
-                        : roll < 0.38 + Math.min(0.12, (riverLevel - 1) * 0.005) ? 'target' : 'rock';
-                const object = {
-                    type,
-                    distance: riverNextSpawn,
-                    lane: (Math.random() * 1.3) - 0.65,
-                    phase: Math.random() * Math.PI * 2
-                };
-                if (type === 'battleship') {
-                    object.health = 3 + Math.floor((riverLevel - 1) / 2);
-                    object.maxHealth = object.health;
-                    object.fireCooldown = (1.3 + Math.random() * 0.8) / (1 + (riverLevel - 1) * 0.025);
-                }
-                riverObjects.push(object);
-                riverNextSpawn += Math.max(65, (115 + Math.random() * 75) / (1 + (riverLevel - 1) * 0.025));
-            }
-
-            function riverObjectPosition(object) {
-                const bounds = riverBoundsAt(object.distance);
-                const laneWidth = (bounds.right - bounds.left) * 0.34;
-                const movement = object.type === 'battleship' || object.type === 'target'
-                    ? Math.sin(riverDistance * 0.005 + object.phase) * 0.2
-                    : 0;
-                return {
-                    x: bounds.center + (object.lane + movement) * laneWidth,
-                    y: riverPlayerY() - (object.distance - riverDistance),
-                    bounds
-                };
-            }
-
-            function startRiverBoss() {
-                const weapon = riverWeaponProfile();
-                const playerDamagePerSecond = weapon.bulletCount * weapon.damage / weapon.cooldown;
-                const targetFightSeconds = 7 + Math.min(18, riverLevel * 0.8);
-                const health = Math.ceil(playerDamagePerSecond * targetFightSeconds);
-                riverBoss = {
-                    x: riverBoundsAt(riverDistance).center,
-                    y: riverHeight * 0.22,
-                    vx: 50 + riverLevel * 2,
-                    vy: 18 + riverLevel,
-                    health,
-                    maxHealth: health,
-                    fireCooldown: 1.1,
-                    phase: Math.random() * Math.PI * 2
-                };
-                riverObjects = [];
-                riverShots = [];
-                riverEnemyShots = [];
-                riverBossShots = [];
-                riverPlayerYPosition = 0.78;
-            }
-
-            function defeatRiverBoss() {
-                riverBoss = null;
-                riverBossShots = [];
-                riverLevel += 1;
-                riverBonusScore += 1200 * (riverLevel - 1);
-                riverScore += 1200 * (riverLevel - 1);
-                riverFuel = Math.min(100, riverFuel + 25);
-                riverLevelElapsed = 0;
-                riverLevelDuration = nextRiverLevelDuration();
-                riverPlayerHealth = Math.min(riverPlayerMaxHealth, riverPlayerHealth + 1);
-                riverPlayerYPosition = 0.78;
-                riverShotCooldown = 0.4;
-                playRiverSound('fuel');
-            }
-
-            function updateRiverBoss(delta) {
-                const boss = riverBoss;
-                if (!boss) return;
-                const bounds = riverBoundsAt(riverDistance);
-                const minX = bounds.left + 38;
-                const maxX = bounds.right - 38;
-                boss.x += boss.vx * delta;
-                if (boss.x < minX || boss.x > maxX) {
-                    boss.x = Math.max(minX, Math.min(maxX, boss.x));
-                    boss.vx *= -1;
-                }
-
-                const playerY = riverPlayerY();
-                const minBossY = riverHeight * 0.12;
-                const maxBossY = playerY - 92;
-                boss.y += boss.vy * delta;
-                if (boss.y < minBossY || boss.y > maxBossY) {
-                    boss.y = Math.max(minBossY, Math.min(maxBossY, boss.y));
-                    boss.vy *= -1;
-                }
-
-                const steering = Number(riverInput.right) - Number(riverInput.left);
-                const throttle = Number(riverInput.down) - Number(riverInput.up);
-                riverPlayerX += steering * delta * (0.42 + riverLevel * 0.002);
-                riverPlayerYPosition += throttle * delta * 0.36;
-                const playerBounds = riverBoundsAt(riverDistance);
-                const playerMinX = (playerBounds.left + 14) / riverWidth;
-                const playerMaxX = (playerBounds.right - 14) / riverWidth;
-                riverPlayerX = Math.max(playerMinX, Math.min(playerMaxX, riverPlayerX));
-                const minimumPlayerY = (boss.y + 92) / riverHeight;
-                riverPlayerYPosition = Math.max(minimumPlayerY, Math.min(0.9, riverPlayerYPosition));
-
-                const weapon = riverWeaponProfile();
-                if (riverInput.fire && riverShotCooldown === 0) {
-                    riverWeaponAngles(weapon.bulletCount).forEach((angle) => {
-                        const speed = 400;
-                        riverShots.push({
-                            x: riverPlayerX * riverWidth,
-                            y: riverPlayerY() - 20,
-                            vx: Math.sin(angle) * speed,
-                            vy: -Math.cos(angle) * speed,
-                            damage: weapon.damage
-                        });
-                    });
-                    riverShotCooldown = weapon.cooldown;
-                    playRiverSound('shot');
-                }
-
-                riverShots.forEach((shot) => {
-                    shot.x += shot.vx * delta;
-                    shot.y += shot.vy * delta;
-                });
-                riverShots = riverShots.filter((shot) => {
-                    if (riverBoss &&
-                        ((shot.x - riverBoss.x) / 38) ** 2 + ((shot.y - riverBoss.y) / 29) ** 2 <= 1) {
-                        riverBoss.health -= shot.damage;
-                        if (riverBoss.health <= 0) defeatRiverBoss();
-                        return false;
-                    }
-                    return shot.y > -30 && shot.x > -20 && shot.x < riverWidth + 20;
-                });
-                if (!riverBoss) return;
-
-                boss.fireCooldown -= delta;
-                if (boss.fireCooldown <= 0) {
-                    const targetX = riverPlayerX * riverWidth;
-                    const targetY = riverPlayerY();
-                    const dx = targetX - boss.x;
-                    const dy = targetY - boss.y;
-                    const length = Math.hypot(dx, dy) || 1;
-                    const baseX = dx / length;
-                    const baseY = dy / length;
-                    const projectileCount = Math.min(7, 1 + Math.floor((riverLevel - 1) / 2));
-                    const spread = 0.14;
-                    const speed = 180 + riverLevel * 7;
-                    for (let index = 0; index < projectileCount; index += 1) {
-                        const angle = (index - (projectileCount - 1) / 2) * spread;
-                        const cosine = Math.cos(angle);
-                        const sine = Math.sin(angle);
-                        riverBossShots.push({
-                            x: boss.x,
-                            y: boss.y + 28,
-                            vx: (baseX * cosine - baseY * sine) * speed,
-                            vy: (baseX * sine + baseY * cosine) * speed,
-                            radius: 5 + Math.min(4, riverLevel * 0.15)
-                        });
-                    }
-                    boss.fireCooldown = Math.max(0.55, 1.3 / (1 + (riverLevel - 1) * 0.035));
-                }
-
-                riverBossShots.forEach((shot) => {
-                    shot.x += shot.vx * delta;
-                    shot.y += shot.vy * delta;
-                });
-                const playerX = riverPlayerX * riverWidth;
-                riverBossShots = riverBossShots.filter((shot) => {
-                    if (!riverRunning) return false;
-                    if (Math.hypot(shot.x - playerX, shot.y - riverPlayerY()) < shot.radius + 13) {
-                        damageRiverPlayer('Your hull was destroyed by the commander ship');
-                        return false;
-                    }
-                    return shot.x > -20 && shot.x < riverWidth + 20 && shot.y < riverHeight + 20;
-                });
-            }
-
-            function updateRiver(deltaSeconds) {
-                if (!riverRunning || !riverWidth || !riverHeight) return;
-                const delta = Math.min(deltaSeconds, 0.05);
-                if (riverBombBlast) {
-                    riverBombBlast.age += delta;
-                    if (riverBombBlast.age >= 0.7) riverBombBlast = null;
-                }
-                riverDamageCooldown = Math.max(0, riverDamageCooldown - delta);
-                riverFuel = Math.max(0, riverFuel - delta * (1.15 + (riverLevel - 1) * 0.01));
-                riverScore = Math.floor(riverDistance / 14) + riverBonusScore;
-                riverShotCooldown = Math.max(0, riverShotCooldown - delta);
-
-                if (riverBoss) {
-                    updateRiverBoss(delta);
-                } else {
-                    riverLevelElapsed += delta;
-                    const scrollSpeed = 155 + (riverLevel - 1) * 2.5;
-                    riverDistance += scrollSpeed * delta;
-                    while (riverNextSpawn < riverDistance + riverHeight + 40) spawnRiverObject();
-
-                    const steering = Number(riverInput.right) - Number(riverInput.left);
-                    riverPlayerX += steering * delta * 0.4;
-                    const playerBounds = riverBoundsAt(riverDistance);
-                    const minimumX = (playerBounds.left + 12) / riverWidth;
-                    const maximumX = (playerBounds.right - 12) / riverWidth;
-                    if (riverPlayerX < minimumX || riverPlayerX > maximumX) {
-                        riverPlayerX = Math.max(minimumX, Math.min(maximumX, riverPlayerX));
-                        damageRiverPlayer('Your hull was destroyed against the riverbank');
-                        if (riverEnded) return;
-                    }
-                    const playerX = riverPlayerX * riverWidth;
-
-                    const weapon = riverWeaponProfile();
-                    if (riverInput.fire && riverShotCooldown === 0) {
-                        riverWeaponAngles(weapon.bulletCount).forEach((angle) => {
-                            const speed = 400;
-                            riverShots.push({
-                                x: playerX,
-                                y: riverPlayerY() - 20,
-                                vx: Math.sin(angle) * speed,
-                                vy: -Math.cos(angle) * speed,
-                                damage: weapon.damage
-                            });
-                        });
-                        riverShotCooldown = weapon.cooldown;
-                        playRiverSound('shot');
-                    }
-                    riverShots.forEach((shot) => {
-                        shot.x += shot.vx * delta;
-                        shot.y += shot.vy * delta;
-                    });
-
-                    riverShots = riverShots.filter((shot) => {
-                        const hitObject = riverObjects.find((object) => {
-                            if (object.type !== 'target' && object.type !== 'battleship') return false;
-                            const position = riverObjectPosition(object);
-                            return Math.abs(position.y - shot.y) < 18 && Math.abs(position.x - shot.x) < 24;
-                        });
-                        if (hitObject) {
-                            if (hitObject.type === 'battleship') {
-                                hitObject.health -= shot.damage;
-                                if (hitObject.health <= 0) {
-                                    hitObject.type = 'destroyed';
-                                    rewardRiverShipKill(300);
-                                }
-                            } else {
-                                hitObject.type = 'destroyed';
-                                rewardRiverShipKill(100);
-                            }
-                            return false;
-                        }
-                        return shot.y > -30 && shot.x > -20 && shot.x < riverWidth + 20;
-                    });
-
-                    riverObjects.forEach((object) => {
-                        if (object.type !== 'battleship') return;
-                        const position = riverObjectPosition(object);
-                        if (position.y < -10 || position.y > riverHeight * 0.72) return;
-                        object.fireCooldown -= delta;
-                        if (object.fireCooldown <= 0) {
-                            const projectileCount = Math.min(5, 1 + Math.floor((riverLevel - 1) / 3));
-                            for (let index = 0; index < projectileCount; index += 1) {
-                                const spread = (index - (projectileCount - 1) / 2) * 0.1;
-                                riverEnemyShots.push({
-                                    x: position.x / riverWidth,
-                                    targetX: Math.max(0.05, Math.min(0.95, riverPlayerX + spread)),
-                                    distance: object.distance,
-                                    speed: 240 + riverLevel * 9
-                                });
-                            }
-                            object.fireCooldown = Math.max(
-                                0.65,
-                                (1.3 + Math.random() * 0.8) / (1 + (riverLevel - 1) * 0.025)
-                            );
-                        }
-                    });
-
-                    riverEnemyShots.forEach((shot) => {
-                        shot.distance -= shot.speed * delta;
-                        shot.x += (shot.targetX - shot.x) * delta * (0.8 + (riverLevel - 1) * 0.01);
-                    });
-                    riverEnemyShots = riverEnemyShots.filter((shot) => {
-                        const shotY = riverPlayerY() - (shot.distance - riverDistance);
-                        if (Math.abs(shotY - riverPlayerY()) < 16 &&
-                            Math.abs(shot.x * riverWidth - playerX) < 18) {
-                            damageRiverPlayer('Your hull was destroyed by enemy fire');
-                            return false;
-                        }
-                        return shotY < riverHeight + 30;
-                    });
-
-                    riverObjects = riverObjects.filter((object) => {
-                        if (!riverRunning) return true;
-                        if (object.type === 'destroyed') return false;
-                        const position = riverObjectPosition(object);
-                        if (Math.abs(position.y - riverPlayerY()) < 23 &&
-                            Math.abs(position.x - playerX) < (object.type === 'fuel' ? 23 : 21)) {
-                            if (object.type === 'fuel') {
-                                riverFuel = Math.min(100, riverFuel + 30);
-                                riverBonusScore += 120;
-                                riverScore += 120;
-                                playRiverSound('fuel');
-                                return false;
-                            }
-                            damageRiverPlayer(object.type === 'target' || object.type === 'battleship'
-                                ? 'Your hull was destroyed in a collision with an enemy boat'
-                                : 'Your hull was destroyed by a river hazard');
-                            return false;
-                        }
-                        return position.y < riverHeight + 45;
-                    });
-
-                    if (riverLevelElapsed >= riverLevelDuration) startRiverBoss();
-                }
-                if (riverFuel <= 0) {
-                    endRiverRun('You ran out of fuel');
-                }
-                updateRiverHud();
-            }
-
-            function drawRiver() {
-                if (!riverContext || !riverWidth || !riverHeight) return;
-                const ctx = riverContext;
-                ctx.clearRect(0, 0, riverWidth, riverHeight);
-                ctx.fillStyle = '#294b32';
-                ctx.fillRect(0, 0, riverWidth, riverHeight);
-
-                const step = 10;
-                const leftEdge = [];
-                const rightEdge = [];
-                for (let y = -step; y <= riverHeight + step; y += step) {
-                    const worldAtRow = riverDistance + (riverPlayerY() - y);
-                    const bounds = riverBoundsAt(worldAtRow);
-                    leftEdge.push([bounds.left, y]);
-                    rightEdge.push([bounds.right, y]);
-                }
-
-                ctx.beginPath();
-                ctx.moveTo(leftEdge[0][0], leftEdge[0][1]);
-                leftEdge.forEach(([x, y]) => ctx.lineTo(x, y));
-                for (let index = rightEdge.length - 1; index >= 0; index -= 1) {
-                    ctx.lineTo(rightEdge[index][0], rightEdge[index][1]);
-                }
-                ctx.closePath();
-                ctx.fillStyle = '#287c86';
-                ctx.fill();
-
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = '#c6a463';
-                ctx.beginPath();
-                leftEdge.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-                ctx.stroke();
-                ctx.beginPath();
-                rightEdge.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-                ctx.stroke();
-
-                ctx.strokeStyle = 'rgba(190, 233, 202, 0.16)';
-                ctx.lineWidth = 2;
-                for (let y = 0; y < riverHeight; y += 34) {
-                    const worldAtRow = riverDistance + (riverPlayerY() - y);
-                    const center = riverBoundsAt(worldAtRow).center;
-                    const ripple = Math.sin(worldAtRow * 0.08) * 7;
-                    ctx.beginPath();
-                    ctx.moveTo(center - 11 + ripple, y);
-                    ctx.lineTo(center + 11 + ripple, y + 7);
-                    ctx.stroke();
-                }
-
-                riverObjects.forEach((object) => drawRiverObject(ctx, object));
-                riverShots.forEach((shot) => {
-                    const x = shot.x;
-                    const y = shot.y;
-                    ctx.fillStyle = '#ffe27a';
-                    ctx.save();
-                    ctx.translate(x, y);
-                    ctx.rotate(Math.atan2(shot.vy, shot.vx) + Math.PI / 2);
-                    ctx.fillRect(-2, -11, 4, 12);
-                    ctx.fillStyle = '#fff5c3';
-                    ctx.fillRect(-1, -10, 2, 7);
-                    ctx.restore();
-                });
-                riverEnemyShots.forEach((shot) => {
-                    const x = shot.x * riverWidth;
-                    const y = riverPlayerY() - (shot.distance - riverDistance);
-                    ctx.fillStyle = '#ff806b';
-                    ctx.beginPath();
-                    ctx.arc(x, y, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#ffe3a3';
-                    ctx.fillRect(x - 1, y - 7, 2, 5);
-                });
-                riverBossShots.forEach((shot) => {
-                    ctx.fillStyle = '#ff4f63';
-                    ctx.beginPath();
-                    ctx.arc(shot.x, shot.y, shot.radius, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#ffd8a1';
-                    ctx.beginPath();
-                    ctx.arc(shot.x, shot.y, Math.max(2, shot.radius * 0.4), 0, Math.PI * 2);
-                    ctx.fill();
-                });
-                if (riverBombBlast) {
-                    const progress = riverBombBlast.age / 0.7;
-                    const radius = Math.hypot(riverWidth, riverHeight) * progress;
-                    ctx.save();
-                    ctx.globalAlpha = (1 - progress) * 0.55;
-                    ctx.fillStyle = '#ffd36e';
-                    ctx.beginPath();
-                    ctx.arc(riverWidth / 2, riverHeight / 2, radius, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.globalAlpha = 1 - progress;
-                    ctx.strokeStyle = '#fff2b0';
-                    ctx.lineWidth = 5;
-                    ctx.beginPath();
-                    ctx.arc(riverWidth / 2, riverHeight / 2, radius, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                }
-                ctx.globalAlpha = riverDamageCooldown > 0 && Math.floor(riverDamageCooldown * 12) % 2 === 0
-                    ? 0.4
-                    : 1;
-                drawRiverBoat(ctx, riverPlayerX * riverWidth, riverPlayerY());
-                ctx.globalAlpha = 1;
-                if (riverBoss) drawRiverBoss(ctx, riverBoss);
-                if (riverBoss) {
-                    ctx.fillStyle = 'rgba(16, 24, 18, 0.82)';
-                    ctx.fillRect(riverWidth * 0.16, 12, riverWidth * 0.68, 28);
-                    ctx.fillStyle = '#fff0d0';
-                    ctx.font = 'bold 12px ui-monospace, monospace';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(`LEVEL ${riverLevel} COMMANDER`, riverWidth / 2, 24);
-                    ctx.fillStyle = '#392a2d';
-                    ctx.fillRect(riverWidth * 0.2, 31, riverWidth * 0.6, 4);
-                    ctx.fillStyle = '#ff806b';
-                    ctx.fillRect(riverWidth * 0.2, 31, riverWidth * 0.6 * Math.max(0, riverBoss.health / riverBoss.maxHealth), 4);
-                }
-            }
-
-            function drawRiverObject(ctx, object) {
-                const { x, y } = riverObjectPosition(object);
-                if (y < -40 || y > riverHeight + 40) return;
-                if (object.type === 'fuel') {
-                    ctx.fillStyle = '#e8a94b';
-                    ctx.fillRect(x - 11, y - 13, 22, 26);
-                    ctx.fillStyle = '#f8df9b';
-                    ctx.fillRect(x - 5, y - 9, 10, 7);
-                    ctx.fillStyle = '#8c542d';
-                    ctx.fillRect(x - 4, y - 17, 8, 4);
-                    ctx.fillStyle = '#fff4bd';
-                    ctx.font = 'bold 9px ui-monospace, monospace';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('FUEL', x, y + 9);
-                } else if (object.type === 'battleship') {
-                    ctx.fillStyle = '#344454';
-                    ctx.beginPath();
-                    ctx.moveTo(x - 22, y - 10);
-                    ctx.lineTo(x + 22, y - 10);
-                    ctx.lineTo(x + 17, y + 13);
-                    ctx.lineTo(x - 17, y + 13);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.fillStyle = '#d95f4c';
-                    ctx.fillRect(x - 4, y - 8, 8, 17);
-                    ctx.fillStyle = '#e6d7b4';
-                    ctx.fillRect(x - 9, y - 15, 18, 7);
-                    ctx.fillStyle = '#f7eed2';
-                    ctx.fillRect(x - 2, y - 19, 4, 5);
-                    ctx.fillStyle = '#ff806b';
-                    ctx.fillRect(x - 22, y + 16, 44 * Math.max(0, object.health) / object.maxHealth, 3);
-                    ctx.strokeStyle = '#f3cf76';
-                    ctx.strokeRect(x - 22, y + 16, 44, 3);
-                } else if (object.type === 'target') {
-                    ctx.fillStyle = '#d95f4c';
-                    ctx.beginPath();
-                    ctx.ellipse(x, y, 17, 10, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#f2d69a';
-                    ctx.fillRect(x - 8, y - 7, 16, 5);
-                    ctx.fillStyle = '#713a35';
-                    ctx.fillRect(x - 2, y - 12, 4, 5);
-                } else {
-                    ctx.fillStyle = '#756f60';
-                    ctx.beginPath();
-                    ctx.moveTo(x - 14, y + 10);
-                    ctx.lineTo(x - 12, y - 5);
-                    ctx.lineTo(x - 5, y - 13);
-                    ctx.lineTo(x + 7, y - 11);
-                    ctx.lineTo(x + 15, y + 3);
-                    ctx.lineTo(x + 10, y + 11);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.fillStyle = '#9b927c';
-                    ctx.fillRect(x - 5, y - 7, 8, 3);
-                }
-            }
-
-            function drawRiverBoss(ctx, boss) {
-                ctx.save();
-                ctx.translate(boss.x, boss.y);
-                ctx.fillStyle = '#382f3e';
-                ctx.beginPath();
-                ctx.moveTo(-38, -18);
-                ctx.lineTo(38, -18);
-                ctx.lineTo(31, 16);
-                ctx.lineTo(0, 29);
-                ctx.lineTo(-31, 16);
-                ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#bd4b55';
-                ctx.fillRect(-25, -10, 50, 20);
-                ctx.fillStyle = '#f2d69a';
-                ctx.fillRect(-13, -24, 26, 15);
-                ctx.fillStyle = '#fff0d0';
-                ctx.fillRect(-5, -31, 10, 8);
-                ctx.fillStyle = '#ff806b';
-                ctx.fillRect(-5, 0, 10, 10);
-                ctx.restore();
-            }
-
-            function drawRiverBoat(ctx, x, y) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.fillStyle = '#f3cf76';
-                ctx.beginPath();
-                ctx.moveTo(0, -17);
-                ctx.lineTo(12, 10);
-                ctx.lineTo(0, 15);
-                ctx.lineTo(-12, 10);
-                ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#ff806b';
-                ctx.beginPath();
-                ctx.moveTo(0, -12);
-                ctx.lineTo(5, 5);
-                ctx.lineTo(-5, 5);
-                ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#f7eed2';
-                ctx.fillRect(-3, 5, 6, 6);
-                ctx.restore();
-            }
-
-            function showGame(game) {
-                if (snakeView.classList.contains('active') && game !== 'snake' && running) {
-                    running = false;
-                    snakePausedForNav = true;
-                }
-                if (riverView.classList.contains('active') && game !== 'river' && riverRunning) {
-                    pauseRiverRun(true);
-                }
-                if (pianoView.classList.contains('active') && game !== 'water-piano') {
-                    releaseAllPianoPointers();
-                    pianoPreviousFrame = 0;
-                }
-                if (moviesView.classList.contains('active') && game !== 'movies') {
-                    moviesPlayer.pause();
-                    movieLoadToken += 1;
-                    releaseMovieSubtitle();
-                }
-                homeView.hidden = game !== null;
-                snakeView.classList.toggle('active', game === 'snake');
-                riverView.classList.toggle('active', game === 'river');
-                pianoView.classList.toggle('active', game === 'water-piano');
-                moviesView.classList.toggle('active', game === 'movies');
-                app.classList.toggle('game-mode', game !== null);
-                app.classList.toggle('home-mode', game === null);
-
-                if (game === 'snake') {
-                    if (snakePausedForNav) {
-                        running = true;
-                        snakePausedForNav = false;
-                        previousFrame = 0;
-                    }
-                    resizeCanvas();
-                }
-                if (game === 'river') {
-                    resizeRiverCanvas();
-                    if (riverPausedForNav) startRiverRun();
-                }
-                if (game === 'water-piano') {
-                    resizePianoCanvas();
-                    pianoPreviousFrame = 0;
-                }
-                if (game === 'movies' && !moviesLoaded) loadMovies();
-            }
-
-            function setMoviesStatus(message, isError = false) {
-                moviesStatus.textContent = message;
-                moviesStatus.classList.toggle('error', isError);
+                const titleElement = document.createElement('span');
+                titleElement.className = 'movie-title';
+                titleElement.textContent = title;
+                const folderElement = document.createElement('span');
+                folderElement.className = 'movie-folder';
+                folderElement.textContent = movie.path.includes('/')
+                    ? movie.path.slice(0, movie.path.lastIndexOf('/'))
+                    : 'Movie library';
+                button.append(poster, titleElement, folderElement);
+                button.addEventListener('click', () => openMovie(movie, button));
+                movie.card = button;
+                return button;
             }
 
             async function loadMovies() {
-                if (moviesLoading) return;
-                moviesLoading = true;
-                setMoviesStatus('Loading movie list…');
+                refreshButton.disabled = true;
+                movieGrid.replaceChildren();
+                movieGrid.hidden = false;
+                emptyState.hidden = true;
+                movies = [];
+                setLibraryStatus('Loading your library…');
                 try {
                     const pendingDirectories = [{ path: '', depth: 0 }];
                     const visitedDirectories = new Set(['']);
-                    const movieFiles = [];
-                    const movieDirectoryByPath = new Map();
-                    const rootDirectory = { name: '', path: '', movies: [], images: [], children: [] };
-                    const directoryNodes = new Map([['', rootDirectory]]);
+                    const directories = new Map([['', { name: '', images: [] }]]);
+                    const movieEntries = [];
                     const failedDirectories = [];
                     const maxDirectories = 5000;
                     const maxDepth = 32;
@@ -2541,21 +817,13 @@
                         const batch = pendingDirectories.splice(0, 6);
                         scannedDirectories += batch.length;
                         const results = await Promise.all(batch.map(async (directory) => {
-                            const encodedPath = directory.path
-                                .split('/')
-                                .filter(Boolean)
-                                .map(encodeURIComponent)
-                                .join('/');
+                            const encodedPath = encodePath(directory.path);
                             const url = new URL(`/movies/${encodedPath}${encodedPath ? '/' : ''}`, location.origin);
                             try {
                                 const response = await fetch(url, { cache: 'no-store' });
-                                if (!response.ok) {
-                                    throw new Error(`Directory request failed (${response.status}).`);
-                                }
+                                if (!response.ok) throw new Error(`Directory request failed (${response.status}).`);
                                 const entries = await response.json();
-                                if (!Array.isArray(entries)) {
-                                    throw new Error('Directory did not return a JSON listing.');
-                                }
+                                if (!Array.isArray(entries)) throw new Error('Directory did not return a JSON listing.');
                                 return { directory, entries };
                             } catch (error) {
                                 return { directory, error };
@@ -2568,7 +836,7 @@
                                 failedDirectories.push(result.directory.path);
                                 continue;
                             }
-                            const currentDirectory = directoryNodes.get(result.directory.path);
+                            const currentDirectory = directories.get(result.directory.path);
                             if (!currentDirectory) continue;
                             for (const entry of result.entries) {
                                 if (!entry || typeof entry.name !== 'string') continue;
@@ -2581,9 +849,7 @@
                                 if (isDirectory) {
                                     if (result.directory.depth < maxDepth && !visitedDirectories.has(path)) {
                                         visitedDirectories.add(path);
-                                        const childDirectory = { name, path, movies: [], images: [], children: [] };
-                                        currentDirectory.children.push(childDirectory);
-                                        directoryNodes.set(path, childDirectory);
+                                        directories.set(path, { name, images: [] });
                                         pendingDirectories.push({ path, depth: result.directory.depth + 1 });
                                     } else if (result.directory.depth >= maxDepth) {
                                         scanLimited = true;
@@ -2591,9 +857,7 @@
                                 } else if (entry.type === 'file') {
                                     const extension = name.split('.').pop().toLowerCase();
                                     if (movieExtensions.has(extension)) {
-                                        movieFiles.push(path);
-                                        currentDirectory.movies.push(path);
-                                        movieDirectoryByPath.set(path, currentDirectory);
+                                        movieEntries.push({ path, directoryPath: result.directory.path });
                                     } else if (imageExtensions.has(extension)) {
                                         currentDirectory.images.push(path);
                                     }
@@ -2603,686 +867,240 @@
                     }
                     if (pendingDirectories.length) scanLimited = true;
 
-                    movieNames = movieFiles.sort((left, right) =>
-                        left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' })
+                    movieEntries.sort((left, right) =>
+                        left.path.localeCompare(right.path, undefined, { numeric: true, sensitivity: 'base' })
                     );
-
-                    moviesList.replaceChildren();
-                    if (!movieNames.length) {
-                        setMoviesStatus(failedDirectories.length
-                            ? `No movies found. Could not read ${failedDirectories.length} subfolder(s). Check Nginx folder permissions.`
-                            : 'No supported movie files found (MP4, M4V, MOV, MKV, WebM, OGV).');
-                        moviesLoaded = true;
-                        return;
-                    }
-
-                    function getFileStem(path) {
-                        const name = path.split('/').pop();
-                        const extensionIndex = name.lastIndexOf('.');
-                        return (extensionIndex > 0 ? name.slice(0, extensionIndex) : name).toLowerCase();
-                    }
-
-                    function getTitleTokens(path) {
-                        return getFileStem(path)
-                            .replace(/\b(19|20)\d{2}\b/g, ' ')
-                            .toLowerCase()
-                            .split(/[^a-z0-9]+/)
-                            .filter((token) => token && !movieTitleNoise.has(token));
-                    }
-
-                    function getTitleMatchScore(firstTokens, secondTokens) {
-                        if (!firstTokens.length || !secondTokens.length) return 0;
-                        const secondTokenSet = new Set(secondTokens);
-                        const overlap = new Set(firstTokens.filter((token) => secondTokenSet.has(token)));
-                        return overlap.size / Math.max(firstTokens.length, secondTokenSet.size);
-                    }
-
-                    function findMovieThumbnail(moviePath, directory) {
-                        const movieTokens = getTitleTokens(moviePath);
-                        const directoryTokens = getTitleTokens(directory.name);
-                        let bestImage = null;
-                        let bestScore = 0;
-                        directory.images.forEach((imagePath) => {
-                            const imageTokens = getTitleTokens(imagePath);
-                            const score = Math.max(
-                                getTitleMatchScore(movieTokens, imageTokens),
-                                getTitleMatchScore(directoryTokens, imageTokens)
-                            );
-                            if (score > bestScore) {
-                                bestImage = imagePath;
-                                bestScore = score;
-                            }
-                        });
-                        if (bestScore >= 0.5) return bestImage;
-                        return directory.images.length === 1 ? directory.images[0] : null;
-                    }
-
-                    function createMovieButton(path, thumbnailPath) {
-                        const button = document.createElement('button');
-                        button.className = 'movie-item';
-                        button.type = 'button';
-                        button.title = path;
-                        const image = document.createElement('img');
-                        image.className = 'movie-thumbnail';
-                        image.alt = '';
-                        image.loading = 'lazy';
-                        const defaultPoster = 'data:image/svg+xml,' + encodeURIComponent(
-                            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220">' +
-                            '<rect width="160" height="220" fill="#19251b"/>' +
-                            '<rect x="17" y="17" width="126" height="186" rx="10" fill="#202d22" stroke="#40563b" stroke-width="2"/>' +
-                            '<path d="M66 78v64l48-32z" fill="#b7f36b"/>' +
-                            '</svg>'
-                        );
-                        image.addEventListener('error', () => {
-                            image.src = defaultPoster;
-                        }, { once: true });
-                        if (thumbnailPath) {
-                            const encodedPath = thumbnailPath.split('/').map(encodeURIComponent).join('/');
-                            image.src = new URL(`/movies/${encodedPath}`, location.origin).href;
-                        } else {
-                            image.src = defaultPoster;
-                        }
-                        button.append(image);
-                        const title = document.createElement('span');
-                        title.className = 'movie-item-title';
-                        title.textContent = path.split('/').pop().replace(/\.[^.]+$/, '');
-                        button.append(title);
-                        button.addEventListener('click', () => playMovie(path, button));
-                        return button;
-                    }
-
-                    movieNames.forEach((path) => {
-                        const directory = movieDirectoryByPath.get(path);
-                        if (!directory) throw new Error(`Could not identify the movie directory for ${path}.`);
-                        moviesList.append(createMovieButton(path, findMovieThumbnail(path, directory)));
+                    movies = movieEntries.map((movie) => {
+                        const directory = directories.get(movie.directoryPath);
+                        if (!directory) throw new Error(`Could not identify the movie directory for ${movie.path}.`);
+                        const title = displayTitle(movie.path);
+                        const movieItem = {
+                            ...movie,
+                            title,
+                            searchText: `${title} ${movie.path}`.toLocaleLowerCase(),
+                            card: null
+                        };
+                        const card = createMovieCard(movieItem, directory);
+                        movieGrid.append(card);
+                        return movieItem;
                     });
-                    const details = [];
-                    if (failedDirectories.length) {
-                        details.push(`Could not read ${failedDirectories.length} subfolder(s).`);
+
+                    if (!movies.length) {
+                        setLibraryStatus('Your library is connected, but no supported movies were found.');
+                        setEmptyState(
+                            'Your movie shelf is empty',
+                            failedDirectories.length
+                                ? `Some folders could not be read. Check Nginx permissions for ${failedDirectories.length} folder(s).`
+                                : 'Add MP4, M4V, MOV, MKV, WebM, OGV or OGG files under /movies/ and refresh.'
+                        );
+                    } else {
+                        const notes = [];
+                        if (failedDirectories.length) notes.push(`${failedDirectories.length} folder(s) could not be read`);
+                        if (scanLimited) notes.push('some deeply nested folders were skipped');
+                        setLibraryStatus(
+                            `${movies.length} movie${movies.length === 1 ? '' : 's'} in your library` +
+                            (notes.length ? ` · ${notes.join(' · ')}` : '')
+                        );
+                        filterMovies();
+                        if (tvMode && document.activeElement === document.body) {
+                            const firstMovieCard = movieGrid.querySelector('.movie-card');
+                            if (firstMovieCard) {
+                                firstMovieCard.focus();
+                                window.scrollTo(0, 0);
+                            }
+                        }
                     }
-                    if (scanLimited) details.push('Some deeply nested folders were skipped.');
-                    setMoviesStatus(
-                        `${movieNames.length} movie${movieNames.length === 1 ? '' : 's'} available.` +
-                        (details.length ? ` ${details.join(' ')}` : '')
-                    );
-                    moviesLoaded = true;
                 } catch (error) {
-                    console.error('Could not load the movie directory:', error);
-                    setMoviesStatus(
-                        `Could not load movies: ${error instanceof Error ? error.message : String(error)} Configure Nginx /movies/ to return a JSON directory listing.`,
-                        true
+                    console.error('Could not load the movie library:', error);
+                    setLibraryStatus('Could not connect to the movie library.', true);
+                    setEmptyState(
+                        'The library could not be reached',
+                        `The page needs an Nginx JSON directory listing at /movies/. ${error instanceof Error ? error.message : String(error)}`
                     );
                 } finally {
-                    moviesLoading = false;
+                    refreshButton.disabled = false;
                 }
             }
 
-            function releaseMovieSubtitle() {
-                if (movieSubtitleUrl) URL.revokeObjectURL(movieSubtitleUrl);
-                movieSubtitleUrl = null;
-                moviesPlayer.querySelectorAll('track').forEach((track) => track.remove());
+            function setPlayerMessage(message, isError = false) {
+                playerMessage.textContent = message;
+                playerMessage.classList.toggle('error', isError);
             }
 
-            async function playMovie(path, button) {
-                const token = ++movieLoadToken;
-                releaseMovieSubtitle();
-                const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-                const url = new URL(`/movies/${encodedPath}`, location.origin);
-                selectedMovieUrl = url.href;
-                selectedMovieSubtitleUrl = null;
-                movieOpenVlc.hidden = !path.toLowerCase().endsWith('.mkv');
-                moviesPlayer.hidden = false;
-                moviesPlayer.pause();
-                moviesPlayer.src = url.href;
-                moviesPlayer.load();
-                moviesList.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
-                button.setAttribute('aria-current', 'true');
-                setMoviesStatus(`Loading: ${path}`);
+            function releaseSubtitle() {
+                if (subtitleUrl) URL.revokeObjectURL(subtitleUrl);
+                subtitleUrl = null;
+                moviePlayer.querySelectorAll('track').forEach((track) => track.remove());
+            }
+
+            async function addSubtitle(movie, token) {
+                const filename = movie.path.split('/').pop();
+                const extensionIndex = filename.lastIndexOf('.');
+                if (extensionIndex <= 0) return;
+                const subtitlePath = [...movie.path.split('/').slice(0, -1), `${filename.slice(0, extensionIndex)}.srt`]
+                    .map(encodeURIComponent)
+                    .join('/');
                 try {
-                    const filename = path.split('/').pop();
-                    const extensionIndex = filename.lastIndexOf('.');
-                    let subtitleWarning = '';
-                    if (extensionIndex > 0) {
-                        const subtitlePath = [...path.split('/').slice(0, -1), `${filename.slice(0, extensionIndex)}.srt`]
-                            .map(encodeURIComponent)
-                            .join('/');
-                        try {
-                            const subtitleResponse = await fetch(new URL(`/movies/${subtitlePath}`, location.origin), {
-                                cache: 'no-store'
-                            });
-                            if (token !== movieLoadToken) return;
-                            if (subtitleResponse.ok) {
-                                selectedMovieSubtitleUrl = new URL(`/movies/${subtitlePath}`, location.origin).href;
-                                movieOpenVlc.hidden = false;
-                                const subtitleText = (await subtitleResponse.text())
-                                    .replace(/^\uFEFF/, '')
-                                    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2')
-                                    .trim();
-                                movieSubtitleUrl = URL.createObjectURL(
-                                    new Blob([`WEBVTT\n\n${subtitleText}\n`], { type: 'text/vtt' })
-                                );
-                                const track = document.createElement('track');
-                                track.kind = 'subtitles';
-                                track.label = 'Subtitles';
-                                track.srclang = 'en';
-                                track.src = movieSubtitleUrl;
-                                track.default = true;
-                                moviesPlayer.append(track);
-                                track.track.mode = 'showing';
-                            } else if (subtitleResponse.status !== 404) {
-                                subtitleWarning = ' · subtitle file could not be loaded';
-                                console.warn(`Subtitle request failed (${subtitleResponse.status}) for ${path}.`);
-                            }
-                        } catch (error) {
-                            subtitleWarning = ' · subtitle file could not be loaded';
-                            console.warn(`Subtitle request failed for ${path}:`, error);
-                        }
-                    }
-                    if (token !== movieLoadToken) return;
-                    await moviesPlayer.play();
-                    setMoviesStatus(
-                        `Playing: ${path}${movieSubtitleUrl ? ' · subtitles on' : subtitleWarning}` +
-                        (path.toLowerCase().endsWith('.mkv')
-                            ? ' · MKV playback depends on browser and video codec support'
-                            : '')
-                    );
+                    const response = await fetch(new URL(`/movies/${subtitlePath}`, location.origin), { cache: 'no-store' });
+                    if (token !== playbackToken || !response.ok) return;
+                    currentSubtitleUrl = new URL(`/movies/${subtitlePath}`, location.origin).href;
+                    openVlcButton.hidden = false;
+                    const subtitleText = (await response.text())
+                        .replace(/^\uFEFF/, '')
+                        .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2')
+                        .trim();
+                    subtitleUrl = URL.createObjectURL(new Blob([`WEBVTT\n\n${subtitleText}\n`], { type: 'text/vtt' }));
+                    const track = document.createElement('track');
+                    track.kind = 'subtitles';
+                    track.label = 'Subtitles';
+                    track.srclang = 'en';
+                    track.src = subtitleUrl;
+                    track.default = true;
+                    moviePlayer.append(track);
+                    track.track.mode = 'showing';
+                    if (currentMovie === movie) setPlayerMessage('Subtitles are available.');
                 } catch (error) {
-                    if (token === movieLoadToken) {
-                        console.error('Could not play the selected movie:', error);
-                        setMoviesStatus(
-                            `Could not play ${path}: ${error instanceof Error ? error.message : String(error)} ` +
-                            (path.toLowerCase().endsWith('.mkv')
-                                ? 'This browser may not support MKV or its codec; convert it to MP4 (H.264/AAC) for iPhone playback.'
-                                : 'Check that Safari supports this video format.'),
-                            true
-                        );
+                    if (token === playbackToken) {
+                        console.warn(`Could not load subtitles for ${movie.path}:`, error);
+                        setPlayerMessage('The movie is playing, but its subtitle file could not be loaded.');
                     }
                 }
             }
 
-            movieOpenVlc.addEventListener('click', () => {
-                if (!selectedMovieUrl) return;
+            async function openMovie(movie, button) {
+                playbackToken += 1;
+                const token = playbackToken;
+                releaseSubtitle();
+                currentMovie = movie;
+                currentMovieUrl = movieUrl(movie.path).href;
+                currentSubtitleUrl = null;
+                returnFocusTarget = button;
+                playerTitle.textContent = movie.title;
+                setPlayerMessage('Starting playback…');
+                openVlcButton.hidden = !movie.path.toLowerCase().endsWith('.mkv');
+                playerOverlay.hidden = false;
+                document.body.classList.add('player-open');
+                moviePlayer.pause();
+                moviePlayer.src = currentMovieUrl;
+                moviePlayer.load();
+                closePlayerButton.focus();
+                void addSubtitle(movie, token);
+
+                try {
+                    const playRequest = moviePlayer.play();
+                    if (playRequest && typeof playRequest.then === 'function') await playRequest;
+                    if (token === playbackToken) {
+                        setPlayerMessage(movie.path.toLowerCase().endsWith('.mkv')
+                            ? 'MKV playback depends on browser and video codec support.'
+                            : '');
+                    }
+                } catch (error) {
+                    if (token !== playbackToken) return;
+                    console.error(`Could not play ${movie.path}:`, error);
+                    setPlayerMessage(
+                        error && error.name === 'NotAllowedError'
+                            ? 'Press play on the video controls to start.'
+                            : `This browser may not support this file or its video codec. ${error instanceof Error ? error.message : String(error)}`,
+                        true
+                    );
+                }
+            }
+
+            function closePlayer() {
+                playbackToken += 1;
+                currentMovie = null;
+                currentMovieUrl = null;
+                currentSubtitleUrl = null;
+                moviePlayer.pause();
+                moviePlayer.removeAttribute('src');
+                moviePlayer.load();
+                releaseSubtitle();
+                playerOverlay.hidden = true;
+                document.body.classList.remove('player-open');
+                if (returnFocusTarget) returnFocusTarget.focus();
+            }
+
+            async function openInVlc() {
+                if (!currentMovieUrl) return;
                 const vlcUrl = new URL('vlc-x-callback://x-callback-url/stream');
-                vlcUrl.searchParams.set('url', selectedMovieUrl);
-                if (selectedMovieSubtitleUrl) {
-                    vlcUrl.searchParams.set('sub', selectedMovieSubtitleUrl);
+                vlcUrl.searchParams.set('url', currentMovieUrl);
+                if (currentSubtitleUrl) vlcUrl.searchParams.set('sub', currentSubtitleUrl);
+                location.href = vlcUrl.href;
+            }
+
+            function moveRemoteFocus(key) {
+                const elements = Array.from(document.querySelectorAll('button:not([disabled]), input[type="search"]'))
+                    .filter((element) => element.getClientRects().length > 0);
+                const current = elements.indexOf(document.activeElement);
+                if (current < 0 && elements.length) {
+                    elements[0].focus();
+                    return true;
                 }
-                window.location.href = vlcUrl;
-            });
-
-            moviesPlayer.addEventListener('error', () => {
-                movieLoadToken += 1;
-                releaseMovieSubtitle();
-                const name = moviesPlayer.currentSrc.split('/').pop() || 'movie';
-                setMoviesStatus(`Could not load ${decodeURIComponent(name)}. Check the file and Nginx video permissions.`, true);
-            });
-            moviesRefreshButton.addEventListener('click', () => {
-                moviesLoaded = false;
-                loadMovies();
-            });
-
-            bestOutput.value = String(bestScore).padStart(2, '0');
-            bestOutput.textContent = bestOutput.value;
-
-            function resizeCanvas() {
-                const bounds = board.getBoundingClientRect();
-                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-                canvas.width = Math.round(bounds.width * pixelRatio);
-                canvas.height = Math.round(bounds.height * pixelRatio);
-                context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-                draw();
-            }
-
-            function placeFood() {
-                const emptyCells = [];
-                for (let y = 0; y < GRID_SIZE; y += 1) {
-                    for (let x = 0; x < GRID_SIZE; x += 1) {
-                        if (!snake.some((segment) => segment.x === x && segment.y === y)) {
-                            emptyCells.push({ x, y });
-                        }
-                    }
-                }
-                food = emptyCells.length
-                    ? emptyCells[Math.floor(Math.random() * emptyCells.length)]
-                    : null;
-            }
-
-            function updateScore() {
-                scoreOutput.value = String(score).padStart(2, '0');
-                scoreOutput.textContent = scoreOutput.value;
-            }
-
-            function startGame() {
-                snake = [
-                    { x: 9, y: 10 },
-                    { x: 8, y: 10 },
-                    { x: 7, y: 10 }
-                ];
-                direction = DIRECTIONS.right;
-                nextDirection = direction;
-                score = 0;
-                running = true;
-                ended = false;
-                gameStarted = true;
-                elapsed = 0;
-                updateScore();
-                placeFood();
-                overlay.hidden = true;
-                pauseButton.disabled = false;
-                pauseButton.textContent = 'Ⅱ PAUSE';
-                pauseButton.setAttribute('aria-label', 'Pause game');
-                draw();
-            }
-
-            function changeDirection(name) {
-                if (!running || ended || !gameStarted) return;
-                const candidate = DIRECTIONS[name];
-                if (candidate.x + direction.x === 0 && candidate.y + direction.y === 0) return;
-                nextDirection = candidate;
-            }
-
-            function finishGame(won = false) {
-                running = false;
-                ended = true;
-                overlayTitle.textContent = won ? 'YOU WIN!' : 'GAME OVER';
-                overlayCopy.textContent = won
-                    ? 'You filled the whole board. Incredible!'
-                    : `You scored ${score}. Ready for another round?`;
-                overlayButton.textContent = 'PLAY AGAIN';
-                overlay.hidden = false;
-                pauseButton.textContent = 'Ⅱ PAUSE';
-                pauseButton.setAttribute('aria-label', 'Pause game');
-            }
-
-            function step() {
-                direction = nextDirection;
-                const head = {
-                    x: snake[0].x + direction.x,
-                    y: snake[0].y + direction.y
-                };
-                const eating = food && head.x === food.x && head.y === food.y;
-                const hitsWall = head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE;
-                const hitsSnake = snake.some((segment, index) =>
-                    segment.x === head.x &&
-                    segment.y === head.y &&
-                    (eating || index < snake.length - 1)
-                );
-
-                if (hitsWall || hitsSnake) {
-                    finishGame();
-                    return;
-                }
-
-                snake.unshift(head);
-                if (eating) {
-                    score += 10;
-                    updateScore();
-                    if (score > bestScore) {
-                        bestScore = score;
-                        bestOutput.value = String(bestScore).padStart(2, '0');
-                        bestOutput.textContent = bestOutput.value;
-                        localStorage.setItem('pocket-snake-best', String(bestScore));
-                    }
-                    placeFood();
-                    if (!food) {
-                        finishGame(true);
-                        return;
-                    }
-                } else {
-                    snake.pop();
-                }
-            }
-
-            function draw() {
-                if (!canvas.width || !canvas.height) return;
-                const bounds = board.getBoundingClientRect();
-                const cellSize = bounds.width / GRID_SIZE;
-                context.clearRect(0, 0, bounds.width, bounds.height);
-                context.fillStyle = '#18251a';
-                context.fillRect(0, 0, bounds.width, bounds.height);
-
-                context.strokeStyle = 'rgba(177, 213, 158, 0.055)';
-                context.lineWidth = 1;
-                for (let index = 1; index < GRID_SIZE; index += 1) {
-                    const position = index * cellSize;
-                    context.beginPath();
-                    context.moveTo(position, 0);
-                    context.lineTo(position, bounds.height);
-                    context.moveTo(0, position);
-                    context.lineTo(bounds.width, position);
-                    context.stroke();
-                }
-
-                if (food) {
-                    const centerX = (food.x + 0.5) * cellSize;
-                    const centerY = (food.y + 0.5) * cellSize;
-                    context.fillStyle = '#ff806b';
-                    context.beginPath();
-                    context.arc(centerX, centerY, cellSize * 0.34, 0, Math.PI * 2);
-                    context.fill();
-                    context.fillStyle = '#ffc4a6';
-                    context.beginPath();
-                    context.arc(centerX - cellSize * 0.1, centerY - cellSize * 0.1, cellSize * 0.1, 0, Math.PI * 2);
-                    context.fill();
-                }
-
-                snake.forEach((segment, index) => {
-                    const inset = cellSize * 0.09;
-                    context.fillStyle = index === 0 ? '#d2ff8a' : '#8ac957';
-                    context.beginPath();
-                    context.roundRect(
-                        segment.x * cellSize + inset,
-                        segment.y * cellSize + inset,
-                        cellSize - inset * 2,
-                        cellSize - inset * 2,
-                        cellSize * 0.24
-                    );
-                    context.fill();
-
-                    if (index === 0) {
-                        drawEyes(segment, cellSize);
+                if (current < 0) return false;
+                const currentRect = elements[current].getBoundingClientRect();
+                let nextElement = null;
+                let nextScore = Infinity;
+                elements.forEach((element, index) => {
+                    if (index === current) return;
+                    const rect = element.getBoundingClientRect();
+                    const horizontal = rect.left + rect.width / 2 - (currentRect.left + currentRect.width / 2);
+                    const vertical = rect.top + rect.height / 2 - (currentRect.top + currentRect.height / 2);
+                    const primary = key === 'ArrowRight' ? horizontal
+                        : key === 'ArrowLeft' ? -horizontal
+                            : key === 'ArrowDown' ? vertical : -vertical;
+                    if (primary <= 0) return;
+                    const cross = key === 'ArrowLeft' || key === 'ArrowRight'
+                        ? Math.abs(vertical)
+                        : Math.abs(horizontal);
+                    const score = primary + cross * 2;
+                    if (score < nextScore) {
+                        nextScore = score;
+                        nextElement = element;
                     }
                 });
+                if (!nextElement) return false;
+                nextElement.focus();
+                return true;
             }
-
-            function drawEyes(head, cellSize) {
-                const eyeOffset = cellSize * 0.22;
-                const eyeRadius = Math.max(1.5, cellSize * 0.055);
-                const forwardX = direction.x * eyeOffset;
-                const forwardY = direction.y * eyeOffset;
-                const sideX = direction.y * eyeOffset;
-                const sideY = -direction.x * eyeOffset;
-                const centerX = (head.x + 0.5) * cellSize;
-                const centerY = (head.y + 0.5) * cellSize;
-                context.fillStyle = '#20311b';
-                [1, -1].forEach((side) => {
-                    context.beginPath();
-                    context.arc(
-                        centerX + forwardX + sideX * side,
-                        centerY + forwardY + sideY * side,
-                        eyeRadius,
-                        0,
-                        Math.PI * 2
-                    );
-                    context.fill();
-                });
-            }
-
-            function togglePause() {
-                if (ended || !gameStarted) return;
-                running = !running;
-                overlay.hidden = running;
-                if (running) {
-                    overlay.hidden = true;
-                    pauseButton.textContent = 'Ⅱ PAUSE';
-                    pauseButton.setAttribute('aria-label', 'Pause game');
-                    previousFrame = 0;
-                    return;
-                }
-                overlayTitle.textContent = 'PAUSED';
-                overlayCopy.textContent = 'Take a breather. Your game is waiting.';
-                overlayButton.textContent = 'RESUME';
-                pauseButton.textContent = '▶ PLAY';
-                pauseButton.setAttribute('aria-label', 'Resume game');
-            }
-
-            function frame(timestamp) {
-                if (running) {
-                    if (previousFrame) elapsed += timestamp - previousFrame;
-                    while (elapsed >= STEP_MS && running) {
-                        step();
-                        elapsed -= STEP_MS;
-                    }
-                    draw();
-                }
-                if (riverRunning && riverView.classList.contains('active')) {
-                    const deltaSeconds = riverPreviousFrame
-                        ? (timestamp - riverPreviousFrame) / 1000
-                        : 0;
-                    riverPreviousFrame = timestamp;
-                    updateRiver(deltaSeconds);
-                    drawRiver();
-                }
-                if (pianoView.classList.contains('active')) {
-                    const deltaSeconds = pianoPreviousFrame
-                        ? Math.min((timestamp - pianoPreviousFrame) / 1000, 0.05)
-                        : 0;
-                    pianoPreviousFrame = timestamp;
-                    drawPiano(deltaSeconds);
-                }
-                previousFrame = timestamp;
-                window.requestAnimationFrame(frame);
-            }
-
-            document.querySelectorAll('.direction-button').forEach((button) => {
-                button.addEventListener('pointerdown', (event) => {
-                    event.preventDefault();
-                    changeDirection(button.dataset.direction);
-                });
-            });
-
-            board.addEventListener('pointerdown', (event) => {
-                swipeStart = { x: event.clientX, y: event.clientY };
-            });
-
-            board.addEventListener('pointerup', (event) => {
-                if (!swipeStart) return;
-                const deltaX = event.clientX - swipeStart.x;
-                const deltaY = event.clientY - swipeStart.y;
-                swipeStart = null;
-                if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 18) return;
-                changeDirection(
-                    Math.abs(deltaX) > Math.abs(deltaY)
-                        ? (deltaX > 0 ? 'right' : 'left')
-                        : (deltaY > 0 ? 'down' : 'up')
-                );
-            });
-
-            board.addEventListener('pointercancel', () => {
-                swipeStart = null;
-            });
-
-            pauseButton.addEventListener('click', togglePause);
-            document.getElementById('restartButton').addEventListener('click', startGame);
-            overlayButton.addEventListener('click', () => {
-                if (ended || !gameStarted) startGame();
-                else togglePause();
-            });
 
             document.addEventListener('keydown', (event) => {
-                if (tvMode) {
-                    const key = event.key || ({
-                        13: 'Enter',
-                        23: 'Select',
-                        32: ' ',
-                        37: 'ArrowLeft',
-                        38: 'ArrowUp',
-                        39: 'ArrowRight',
-                        40: 'ArrowDown'
-                    })[event.keyCode];
-                    const target = event.target;
-
-                    if (['Enter', ' ', 'Accept', 'Select', 'OK'].includes(key) &&
-                        target && target.tagName === 'BUTTON' && !event.repeat) {
-                        event.preventDefault();
-                        target.click();
-                        return;
-                    }
-
-                    if ((key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') &&
-                        (homeView.hidden === false || moviesView.classList.contains('active')) &&
-                        (!target || target.tagName !== 'VIDEO')) {
-                        const buttons = Array.from(document.querySelectorAll('button:not([disabled])'))
-                            .filter((button) => button.getClientRects().length > 0);
-                        const current = buttons.indexOf(document.activeElement);
-                        if (current < 0 && buttons.length) {
-                            buttons[0].focus();
-                            event.preventDefault();
-                            return;
-                        }
-
-                        if (current >= 0) {
-                            const currentRect = buttons[current].getBoundingClientRect();
-                            let nextButton = null;
-                            let nextScore = Infinity;
-                            buttons.forEach((button, index) => {
-                                if (index === current) return;
-                                const rect = button.getBoundingClientRect();
-                                const horizontal = rect.left + rect.width / 2 -
-                                    (currentRect.left + currentRect.width / 2);
-                                const vertical = rect.top + rect.height / 2 -
-                                    (currentRect.top + currentRect.height / 2);
-                                const primary = key === 'ArrowRight' ? horizontal
-                                    : key === 'ArrowLeft' ? -horizontal
-                                        : key === 'ArrowDown' ? vertical : -vertical;
-                                if (primary <= 0) return;
-                                const cross = key === 'ArrowLeft' || key === 'ArrowRight'
-                                    ? Math.abs(vertical)
-                                    : Math.abs(horizontal);
-                                const score = primary + cross * 2;
-                                if (score < nextScore) {
-                                    nextScore = score;
-                                    nextButton = button;
-                                }
-                            });
-                            if (nextButton) {
-                                nextButton.focus();
-                                event.preventDefault();
-                                return;
-                            }
-                        }
-                    }
-                }
-
-                if (riverView.classList.contains('active')) {
-                    if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') {
-                        riverInput.left = true;
-                        event.preventDefault();
-                    } else if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') {
-                        riverInput.right = true;
-                        event.preventDefault();
-                    } else if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
-                        riverInput.up = true;
-                        event.preventDefault();
-                    } else if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') {
-                        riverInput.down = true;
-                        event.preventDefault();
-                    } else if (event.key === ' ' || event.key.toLowerCase() === 'f') {
-                        riverInput.fire = true;
-                        event.preventDefault();
-                    } else if (event.key.toLowerCase() === 'x') {
-                        if (!event.repeat) useRiverBomb();
-                        event.preventDefault();
-                    } else if (event.key.toLowerCase() === 'p') {
-                        event.preventDefault();
-                        pauseRiverRun();
-                    }
+                if (event.key === 'Escape' && !playerOverlay.hidden) {
+                    event.preventDefault();
+                    closePlayer();
                     return;
                 }
-                if (!snakeView.classList.contains('active')) return;
-                const keys = {
-                    ArrowUp: 'up',
-                    ArrowRight: 'right',
-                    ArrowDown: 'down',
-                    ArrowLeft: 'left'
-                };
-                if (keys[event.key]) {
+                if (!tvMode) return;
+                const key = event.key || ({
+                    13: 'Enter',
+                    23: 'Select',
+                    32: ' ',
+                    37: 'ArrowLeft',
+                    38: 'ArrowUp',
+                    39: 'ArrowRight',
+                    40: 'ArrowDown'
+                })[event.keyCode];
+                const target = event.target;
+                if (['Enter', ' ', 'Accept', 'Select', 'OK'].includes(key) &&
+                    target && target.tagName === 'BUTTON' && !event.repeat) {
                     event.preventDefault();
-                    changeDirection(keys[event.key]);
-                } else if (event.key === ' ' || event.key.toLowerCase() === 'p') {
+                    target.click();
+                    return;
+                }
+                if (target && (target.tagName === 'INPUT' || target.tagName === 'VIDEO')) return;
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key) && moveRemoteFocus(key)) {
                     event.preventDefault();
-                    togglePause();
-                } else if (event.key === 'Enter' && ended) {
-                    startGame();
                 }
             });
 
-            document.addEventListener('keyup', (event) => {
-                if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') riverInput.left = false;
-                if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') riverInput.right = false;
-                if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') riverInput.up = false;
-                if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') riverInput.down = false;
-                if (event.key === ' ' || event.key.toLowerCase() === 'f') riverInput.fire = false;
+            searchInput.addEventListener('input', filterMovies);
+            refreshButton.addEventListener('click', loadMovies);
+            closePlayerButton.addEventListener('click', closePlayer);
+            openVlcButton.addEventListener('click', openInVlc);
+            moviePlayer.addEventListener('error', () => {
+                if (!currentMovie) return;
+                setPlayerMessage('Could not load this movie. Check the file and Nginx video permissions.', true);
             });
-
-            document.querySelectorAll('[data-open-game]').forEach((button) => {
-                button.addEventListener('click', () => showGame(button.dataset.openGame));
-            });
-            document.getElementById('homeButton').addEventListener('click', () => showGame(null));
-            pianoWater.addEventListener('pointerdown', startPianoPointer);
-            pianoWater.addEventListener('pointermove', movePianoPointer);
-            pianoWater.addEventListener('pointerup', endPianoPointer);
-            pianoWater.addEventListener('pointercancel', endPianoPointer);
-            pianoWater.addEventListener('lostpointercapture', endPianoPointer);
-            pianoSoundButton.addEventListener('click', togglePianoSound);
-            riverPauseButton.addEventListener('click', () => {
-                if (riverRunning) pauseRiverRun();
-                else if (riverStarted && !riverEnded) startRiverRun();
-            });
-            riverSoundButton.addEventListener('click', toggleRiverSound);
-            riverOverlayButton.addEventListener('click', startRiverRun);
-            [
-                ['riverLeftButton', 'left'],
-                ['riverUpButton', 'up'],
-                ['riverRightButton', 'right'],
-                ['riverDownButton', 'down'],
-                ['riverFireButton', 'fire']
-            ].forEach(([buttonId, inputName]) => {
-                const button = document.getElementById(buttonId);
-                const release = () => {
-                    riverInput[inputName] = false;
-                    button.classList.remove('pressed');
-                };
-                button.addEventListener('pointerdown', (event) => {
-                    event.preventDefault();
-                    if (!riverRunning) return;
-                    riverInput[inputName] = true;
-                    button.classList.add('pressed');
-                    button.setPointerCapture(event.pointerId);
-                });
-                button.addEventListener('pointerup', release);
-                button.addEventListener('pointercancel', release);
-                button.addEventListener('lostpointercapture', release);
-            });
-            window.addEventListener('resize', () => {
-                resizeCanvas();
-                resizeRiverCanvas();
-                resizePianoCanvas();
-            });
-            window.addEventListener('beforeinstallprompt', (event) => {
-                event.preventDefault();
-                deferredInstallPrompt = event;
-                installButton.classList.add('visible');
-            });
-
-            installButton.addEventListener('click', async () => {
-                if (!deferredInstallPrompt) return;
-                deferredInstallPrompt.prompt();
-                await deferredInstallPrompt.userChoice;
-                deferredInstallPrompt = null;
-                installButton.classList.remove('visible');
-            });
-
-            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-                navigator.serviceWorker.register('./sw.js').catch((error) => {
-                    console.error('Could not register the offline game worker:', error);
-                });
-            }
-
-            startGame();
-            running = false;
-            gameStarted = false;
-            pauseButton.disabled = true;
-            overlayTitle.textContent = 'READY?';
-            overlayCopy.textContent = 'Swipe to steer. Grab the fruit and avoid the walls.';
-            overlayButton.textContent = 'START GAME';
-            overlay.hidden = false;
-            resizeCanvas();
-            updateRiverSoundButton();
-            resetRiverRun();
-            updatePianoSoundButton();
-            resizePianoCanvas();
-            window.requestAnimationFrame(frame);
+            loadMovies();
         })();
     </script>
 </body>

@@ -2,7 +2,7 @@
   "name": "Pocket Arcade",
   "short_name": "Arcade",
   "description": "A collection of pocket-sized arcade games.",
-  "start_url": "./",
+  "start_url": "./index_mobile.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
