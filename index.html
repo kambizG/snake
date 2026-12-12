@@ -924,6 +924,20 @@
                 playerMessage.classList.toggle('error', isError);
             }
 
+            function getPlaybackErrorMessage(error) {
+                const mediaError = moviePlayer.error;
+                if (mediaError && mediaError.code === 2) {
+                    return 'The movie could not be fetched. Check its /movies URL and the Nginx file permissions.';
+                }
+                if (mediaError && mediaError.code === 3) {
+                    return 'The movie downloaded, but the browser could not decode it. Check the codecs inside the file.';
+                }
+                if ((mediaError && mediaError.code === 4) || (error && error.name === 'NotSupportedError')) {
+                    return 'The browser rejected this media source. MP4 is a container, so check both its codecs and that /movies returns the actual video file (not a 404, login page, or HTML error). H.264 video with AAC audio is widely supported.';
+                }
+                return `Could not play this movie. Check the file and Nginx response${error && error.message ? `: ${error.message}` : '.'}`;
+            }
+
             function releaseSubtitle() {
                 if (subtitleUrl) URL.revokeObjectURL(subtitleUrl);
                 subtitleUrl = null;
@@ -993,7 +1007,7 @@
                     setPlayerMessage(
                         error && error.name === 'NotAllowedError'
                             ? 'Press play on the video controls to start.'
-                            : `This browser may not support this file or its video codec. ${error instanceof Error ? error.message : String(error)}`,
+                            : getPlaybackErrorMessage(error),
                         true
                     );
                 }
@@ -1081,13 +1095,7 @@
             closePlayerButton.addEventListener('click', closePlayer);
             moviePlayer.addEventListener('error', () => {
                 if (!currentMovie) return;
-                const mediaError = moviePlayer.error;
-                setPlayerMessage(
-                    mediaError && mediaError.code === 4
-                        ? 'This browser cannot decode this movie. An MP4 with H.264 video and AAC audio is widely supported.'
-                        : 'Could not load this movie. Check the file and Nginx video permissions.',
-                    true
-                );
+                setPlayerMessage(getPlaybackErrorMessage(null), true);
             });
             loadMovies();
         })();
