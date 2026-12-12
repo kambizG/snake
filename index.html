@@ -50,6 +50,11 @@
             margin-inline: auto;
         }
 
+        .player-footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
         .site-header {
             min-height: 82px;
             display: flex;
@@ -451,13 +456,56 @@
         .player-message {
             width: min(100%, 1500px);
             min-height: 18px;
-            margin: 0 auto;
+            margin: 0;
             color: var(--muted);
             font-size: 12px;
         }
 
         .player-message.error {
             color: #ff9a9a;
+        }
+
+        #useVlcButton[hidden],
+        .vlc-fallback[hidden] {
+            display: none;
+        }
+
+        .vlc-fallback {
+            display: grid;
+            gap: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            background: var(--panel);
+        }
+
+        .vlc-fallback-copy {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .vlc-fallback-copy strong {
+            color: #f5f5f7;
+        }
+
+        .vlc-link-row {
+            min-width: 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .vlc-link-input {
+            min-width: 0;
+            min-height: 44px;
+            flex: 1;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 0 12px;
+            background: rgba(0, 0, 0, .28);
+            color: #d7d9e0;
+            font-size: 12px;
         }
 
         body.player-open {
@@ -609,6 +657,7 @@
                 <h2 class="player-title" id="playerTitle"></h2>
             </div>
             <div class="player-actions">
+                <button class="player-button" id="useVlcButton" type="button" hidden>Use VLC</button>
                 <button class="player-button close-button" id="closePlayerButton" type="button" aria-label="Close player">×</button>
             </div>
         </header>
@@ -617,6 +666,13 @@
         </div>
         <footer class="player-footer">
             <p class="player-message" id="playerMessage" role="status" aria-live="polite"></p>
+            <div class="vlc-fallback" id="vlcFallback" hidden>
+                <p class="vlc-fallback-copy"><strong>Continue in VLC</strong><br>Copy this stream link, then choose “Open Network Stream” in VLC.</p>
+                <div class="vlc-link-row">
+                    <input class="vlc-link-input" id="streamUrlInput" type="text" readonly aria-label="Movie stream URL">
+                    <button class="player-button" id="copyStreamButton" type="button">Copy link</button>
+                </div>
+            </div>
         </footer>
     </section>
 
@@ -634,6 +690,10 @@
             const playerMessage = document.getElementById('playerMessage');
             const moviePlayer = document.getElementById('moviePlayer');
             const closePlayerButton = document.getElementById('closePlayerButton');
+            const useVlcButton = document.getElementById('useVlcButton');
+            const vlcFallback = document.getElementById('vlcFallback');
+            const streamUrlInput = document.getElementById('streamUrlInput');
+            const copyStreamButton = document.getElementById('copyStreamButton');
             const movieExtensions = new Set(['mp4', 'm4v', 'mov', 'mkv', 'webm', 'ogv', 'ogg']);
             const imageExtensions = new Set(['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
             const titleNoise = new Set([
@@ -643,13 +703,16 @@
             ]);
             const forcedTvMode = /(?:^|[?&])tv(?:=1|%3d1)(?:&|$)/i.test(location.search);
             const tvMode = /web0s|webos|tizen|smart-tv|smarttv/i.test(navigator.userAgent) || forcedTvMode;
+            const supportsVlcCallback = /iPhone|iPad|iPod/i.test(navigator.userAgent);
             let movies = [];
             let subtitleUrl = null;
             let currentMovieUrl = null;
+            let currentSubtitleUrl = null;
             let currentMovie = null;
             let returnFocusTarget = null;
             let playbackToken = 0;
 
+            useVlcButton.textContent = supportsVlcCallback ? 'Open in VLC' : 'Copy link for VLC';
             if (tvMode) document.documentElement.classList.add('tv-mode');
 
             function setLibraryStatus(message, isError = false) {
@@ -942,6 +1005,14 @@
                 return `Could not play this movie. Check the file and Nginx response${error && error.message ? `: ${error.message}` : '.'}`;
             }
 
+            function showVlcOption(error) {
+                const mediaError = moviePlayer.error;
+                const isMkv = currentMovie && currentMovie.path.toLowerCase().endsWith('.mkv');
+                const unsupported = (mediaError && (mediaError.code === 3 || mediaError.code === 4)) ||
+                    (error && error.name === 'NotSupportedError');
+                if (isMkv && unsupported) useVlcButton.hidden = false;
+            }
+
             function releaseSubtitle() {
                 if (subtitleUrl) URL.revokeObjectURL(subtitleUrl);
                 subtitleUrl = null;
@@ -958,6 +1029,7 @@
                 try {
                     const response = await fetch(new URL(`/movies/${subtitlePath}`, location.origin), { cache: 'no-store' });
                     if (token !== playbackToken || !response.ok) return;
+                    currentSubtitleUrl = new URL(`/movies/${subtitlePath}`, location.origin).href;
                     const subtitleText = (await response.text())
                         .replace(/^\uFEFF/, '')
                         .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2')
@@ -986,9 +1058,13 @@
                 releaseSubtitle();
                 currentMovie = movie;
                 currentMovieUrl = movieUrl(movie.path).href;
+                currentSubtitleUrl = null;
                 returnFocusTarget = button;
                 playerTitle.textContent = movie.title;
                 setPlayerMessage('Starting playback…');
+                useVlcButton.hidden = true;
+                vlcFallback.hidden = true;
+                streamUrlInput.value = '';
                 playerOverlay.hidden = false;
                 document.body.classList.add('player-open');
                 moviePlayer.pause();
@@ -1008,6 +1084,7 @@
                 } catch (error) {
                     if (token !== playbackToken) return;
                     console.error(`Could not play ${movie.path}:`, error);
+                    showVlcOption(error);
                     setPlayerMessage(
                         error && error.name === 'NotAllowedError'
                             ? 'Press play on the video controls to start.'
@@ -1021,6 +1098,7 @@
                 playbackToken += 1;
                 currentMovie = null;
                 currentMovieUrl = null;
+                currentSubtitleUrl = null;
                 moviePlayer.pause();
                 moviePlayer.removeAttribute('src');
                 moviePlayer.load();
@@ -1028,6 +1106,35 @@
                 playerOverlay.hidden = true;
                 document.body.classList.remove('player-open');
                 if (returnFocusTarget) returnFocusTarget.focus();
+            }
+
+            async function useVlc() {
+                if (!currentMovieUrl) return;
+                vlcFallback.hidden = false;
+                streamUrlInput.value = currentMovieUrl;
+                if (supportsVlcCallback) {
+                    const vlcUrl = new URL('vlc-x-callback://x-callback-url/stream');
+                    vlcUrl.searchParams.set('url', currentMovieUrl);
+                    if (currentSubtitleUrl) vlcUrl.searchParams.set('sub', currentSubtitleUrl);
+                    location.href = vlcUrl.href;
+                    return;
+                }
+
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(currentMovieUrl);
+                    } else {
+                        streamUrlInput.focus();
+                        streamUrlInput.select();
+                        if (!document.execCommand('copy')) throw new Error('Clipboard access is unavailable.');
+                    }
+                    setPlayerMessage('Link copied. In VLC, choose Media → Open Network Stream and paste it.');
+                } catch (error) {
+                    console.warn('Could not copy the movie link automatically:', error);
+                    streamUrlInput.focus();
+                    streamUrlInput.select();
+                    setPlayerMessage('Select and copy the stream link, then open it in VLC.');
+                }
             }
 
             function moveRemoteFocus(key) {
@@ -1097,8 +1204,25 @@
             searchInput.addEventListener('input', filterMovies);
             refreshButton.addEventListener('click', loadMovies);
             closePlayerButton.addEventListener('click', closePlayer);
+            useVlcButton.addEventListener('click', useVlc);
+            copyStreamButton.addEventListener('click', async () => {
+                if (!currentMovieUrl) return;
+                try {
+                    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+                        throw new Error('Clipboard access is unavailable.');
+                    }
+                    await navigator.clipboard.writeText(currentMovieUrl);
+                    setPlayerMessage('Link copied. In VLC, choose Media → Open Network Stream and paste it.');
+                } catch (error) {
+                    console.warn('Could not copy the movie link automatically:', error);
+                    streamUrlInput.focus();
+                    streamUrlInput.select();
+                    setPlayerMessage('Select and copy the stream link, then open it in VLC.');
+                }
+            });
             moviePlayer.addEventListener('error', () => {
                 if (!currentMovie) return;
+                showVlcOption(null);
                 setPlayerMessage(getPlaybackErrorMessage(null), true);
             });
             loadMovies();
