@@ -159,6 +159,12 @@
             background: rgba(201, 243, 106, .1);
         }
 
+        .player-button.vlc-button {
+            border-color: rgba(201, 243, 106, .55);
+            background: var(--accent);
+            color: #14180d;
+        }
+
         .refresh-button:disabled {
             cursor: wait;
             opacity: .65;
@@ -445,6 +451,30 @@
             place-items: center;
         }
 
+        .vlc-open-prompt {
+            max-width: 460px;
+            padding: 28px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .vlc-open-prompt[hidden] {
+            display: none;
+        }
+
+        .vlc-open-prompt strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #f5f5f7;
+            font-size: 20px;
+        }
+
+        .vlc-open-prompt p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
         .movie-player {
             width: min(100%, 1500px);
             max-height: calc(100vh - 190px);
@@ -657,11 +687,15 @@
                 <h2 class="player-title" id="playerTitle"></h2>
             </div>
             <div class="player-actions">
-                <button class="player-button" id="useVlcButton" type="button" hidden>Use VLC</button>
+                <button class="player-button vlc-button" id="useVlcButton" type="button" hidden>Use VLC</button>
                 <button class="player-button close-button" id="closePlayerButton" type="button" aria-label="Close player">×</button>
             </div>
         </header>
         <div class="player-stage">
+            <div class="vlc-open-prompt" id="vlcOpenPrompt" hidden>
+                <strong>Play this MKV in VLC</strong>
+                <p>For reliable playback on your phone, open this movie in VLC.</p>
+            </div>
             <video class="movie-player" id="moviePlayer" controls playsinline preload="metadata"></video>
         </div>
         <footer class="player-footer">
@@ -689,6 +723,7 @@
             const playerTitle = document.getElementById('playerTitle');
             const playerMessage = document.getElementById('playerMessage');
             const moviePlayer = document.getElementById('moviePlayer');
+            const vlcOpenPrompt = document.getElementById('vlcOpenPrompt');
             const closePlayerButton = document.getElementById('closePlayerButton');
             const useVlcButton = document.getElementById('useVlcButton');
             const vlcFallback = document.getElementById('vlcFallback');
@@ -703,7 +738,10 @@
             ]);
             const forcedTvMode = /(?:^|[?&])tv(?:=1|%3d1)(?:&|$)/i.test(location.search);
             const tvMode = /web0s|webos|tizen|smart-tv|smarttv/i.test(navigator.userAgent) || forcedTvMode;
-            const supportsVlcCallback = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isAndroidPhone = /Android/i.test(navigator.userAgent) && /Mobile/i.test(navigator.userAgent);
+            const isPhone = (isAppleMobile || isAndroidPhone) && !tvMode;
             let movies = [];
             let subtitleUrl = null;
             let currentMovieUrl = null;
@@ -712,7 +750,7 @@
             let returnFocusTarget = null;
             let playbackToken = 0;
 
-            useVlcButton.textContent = supportsVlcCallback ? 'Open in VLC' : 'Copy link for VLC';
+            useVlcButton.textContent = isPhone ? 'Open in VLC' : 'Copy link for VLC';
             if (tvMode) document.documentElement.classList.add('tv-mode');
 
             function setLibraryStatus(message, isError = false) {
@@ -722,6 +760,10 @@
 
             function encodePath(path) {
                 return path.split('/').map(encodeURIComponent).join('/');
+            }
+
+            function isPhoneMkv(movie) {
+                return isPhone && movie.path.toLowerCase().endsWith('.mkv');
             }
 
             function movieUrl(path) {
@@ -1043,9 +1085,9 @@
                     track.default = true;
                     moviePlayer.append(track);
                     track.track.mode = 'showing';
-                    if (currentMovie === movie) setPlayerMessage('Subtitles are available.');
+                    if (currentMovie === movie && !isPhoneMkv(movie)) setPlayerMessage('Subtitles are available.');
                 } catch (error) {
-                    if (token === playbackToken) {
+                    if (token === playbackToken && !isPhoneMkv(movie)) {
                         console.warn(`Could not load subtitles for ${movie.path}:`, error);
                         setPlayerMessage('The movie is playing, but its subtitle file could not be loaded.');
                     }
@@ -1064,13 +1106,27 @@
                 setPlayerMessage('Starting playback…');
                 useVlcButton.hidden = true;
                 vlcFallback.hidden = true;
+                vlcOpenPrompt.hidden = true;
                 streamUrlInput.value = '';
                 playerOverlay.hidden = false;
                 document.body.classList.add('player-open');
                 moviePlayer.pause();
+                const phoneMkv = isPhoneMkv(movie);
+                moviePlayer.hidden = phoneMkv;
+                closePlayerButton.focus();
+
+                if (phoneMkv) {
+                    moviePlayer.removeAttribute('src');
+                    moviePlayer.load();
+                    vlcOpenPrompt.hidden = false;
+                    useVlcButton.hidden = false;
+                    setPlayerMessage('This phone will open the MKV directly in VLC instead of waiting for browser playback.');
+                    void addSubtitle(movie, token);
+                    return;
+                }
+
                 moviePlayer.src = currentMovieUrl;
                 moviePlayer.load();
-                closePlayerButton.focus();
                 void addSubtitle(movie, token);
 
                 try {
@@ -1102,6 +1158,8 @@
                 moviePlayer.pause();
                 moviePlayer.removeAttribute('src');
                 moviePlayer.load();
+                moviePlayer.hidden = false;
+                vlcOpenPrompt.hidden = true;
                 releaseSubtitle();
                 playerOverlay.hidden = true;
                 document.body.classList.remove('player-open');
@@ -1110,16 +1168,22 @@
 
             async function useVlc() {
                 if (!currentMovieUrl) return;
-                vlcFallback.hidden = false;
-                streamUrlInput.value = currentMovieUrl;
-                if (supportsVlcCallback) {
+                if (isAppleMobile) {
                     const vlcUrl = new URL('vlc-x-callback://x-callback-url/stream');
                     vlcUrl.searchParams.set('url', currentMovieUrl);
                     if (currentSubtitleUrl) vlcUrl.searchParams.set('sub', currentSubtitleUrl);
                     location.href = vlcUrl.href;
                     return;
                 }
+                if (isAndroidPhone) {
+                    const mediaUrl = new URL(currentMovieUrl);
+                    const intentUrl = `intent://${mediaUrl.host}${mediaUrl.pathname}${mediaUrl.search}#Intent;scheme=${mediaUrl.protocol.slice(0, -1)};package=org.videolan.vlc;action=android.intent.action.VIEW;type=video%2F*;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+                    location.href = intentUrl;
+                    return;
+                }
 
+                vlcFallback.hidden = false;
+                streamUrlInput.value = currentMovieUrl;
                 try {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         await navigator.clipboard.writeText(currentMovieUrl);
