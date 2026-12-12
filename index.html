@@ -934,10 +934,10 @@
                     return 'The movie downloaded, but the browser could not decode it. Check the codecs inside the file.';
                 }
                 if ((mediaError && mediaError.code === 4) || (error && error.name === 'NotSupportedError')) {
-                    if (isMkv) {
-                        return 'This browser could not play this MKV file. Many TV browsers do not support the MKV container, even with H.264/AAC inside. If the movie URL is valid, remux it to MP4 or transcode it to MP4 (H.264 video, AAC audio).';
-                    }
-                    return 'The browser rejected this media source. MP4 is a container, so check both its codecs and that /movies returns the actual video file (not a 404, login page, or HTML error). H.264 video with AAC audio is widely supported.';
+                    const formatNote = isMkv
+                        ? 'The MKV container may be unsupported, even if its video and audio codecs are supported.'
+                        : 'MP4 is a container, so its video and audio codecs must also be supported.';
+                    return `The browser reported this media source as unsupported, but that does not identify the cause. Check that /movies returns the actual video file (not a 404, login page, or HTML error). ${formatNote}`;
                 }
                 return `Could not play this movie. Check the file and Nginx response${error && error.message ? `: ${error.message}` : '.'}`;
             }
