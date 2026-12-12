@@ -1203,7 +1203,7 @@
             const movieOpenVlc = document.getElementById('movieOpenVlc');
             const moviesRefreshButton = document.getElementById('moviesRefreshButton');
             const tvMode = /web0s|webos|tizen|smart-tv|smarttv/i.test(navigator.userAgent) ||
-                /(?:^|[?&])tv=1(?:&|$)/.test(location.search);
+                /(?:^|[?&])tv(?:=1|%3d1)(?:&|$)/i.test(location.search);
             app.classList.toggle('tv-mode', tvMode);
             if (tvMode) homeView.querySelector('[data-open-game="movies"]').focus();
             let moviesLoaded = false;
