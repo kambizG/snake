@@ -53,6 +53,11 @@
             font: inherit;
         }
 
+        button:focus {
+            outline: 3px solid var(--lime);
+            outline-offset: 3px;
+        }
+
         .app {
             width: min(100%, 520px);
             min-height: 0;
@@ -874,6 +879,46 @@
                 text-align: center;
             }
         }
+
+        @media (min-width: 700px) {
+            .app.tv-mode {
+                width: min(100%, 1080px);
+            }
+
+            .app.tv-mode .home-categories {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px;
+            }
+
+            .app.tv-mode .game-list {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 14px;
+            }
+
+            .app.tv-mode .game-card {
+                min-height: 82px;
+                grid-template-columns: 48px minmax(0, 1fr);
+                gap: 14px;
+                padding: 12px 16px;
+            }
+
+            .app.tv-mode .game-icon {
+                width: 48px;
+            }
+
+            .app.tv-mode .game-card-title {
+                font-size: 18px;
+            }
+
+            .app.tv-mode .game-card-description {
+                font-size: 13px;
+            }
+
+            .app.tv-mode button:focus {
+                outline-width: 4px;
+                outline-offset: 4px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1157,6 +1202,10 @@
             const moviesPlayer = document.getElementById('moviesPlayer');
             const movieOpenVlc = document.getElementById('movieOpenVlc');
             const moviesRefreshButton = document.getElementById('moviesRefreshButton');
+            const tvMode = /web0s|webos|tizen|smart-tv|smarttv/i.test(navigator.userAgent) ||
+                /(?:^|[?&])tv=1(?:&|$)/.test(location.search);
+            app.classList.toggle('tv-mode', tvMode);
+            if (tvMode) homeView.querySelector('[data-open-game="movies"]').focus();
             let moviesLoaded = false;
             let moviesLoading = false;
             let movieNames = [];
@@ -3041,6 +3090,70 @@
             });
 
             document.addEventListener('keydown', (event) => {
+                if (tvMode) {
+                    const key = event.key || ({
+                        13: 'Enter',
+                        23: 'Select',
+                        32: ' ',
+                        37: 'ArrowLeft',
+                        38: 'ArrowUp',
+                        39: 'ArrowRight',
+                        40: 'ArrowDown'
+                    })[event.keyCode];
+                    const target = event.target;
+
+                    if (['Enter', ' ', 'Accept', 'Select', 'OK'].includes(key) &&
+                        target && target.tagName === 'BUTTON' && !event.repeat) {
+                        event.preventDefault();
+                        target.click();
+                        return;
+                    }
+
+                    if ((key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') &&
+                        (homeView.hidden === false || moviesView.classList.contains('active')) &&
+                        (!target || target.tagName !== 'VIDEO')) {
+                        const buttons = Array.from(document.querySelectorAll('button:not([disabled])'))
+                            .filter((button) => button.getClientRects().length > 0);
+                        const current = buttons.indexOf(document.activeElement);
+                        if (current < 0 && buttons.length) {
+                            buttons[0].focus();
+                            event.preventDefault();
+                            return;
+                        }
+
+                        if (current >= 0) {
+                            const currentRect = buttons[current].getBoundingClientRect();
+                            let nextButton = null;
+                            let nextScore = Infinity;
+                            buttons.forEach((button, index) => {
+                                if (index === current) return;
+                                const rect = button.getBoundingClientRect();
+                                const horizontal = rect.left + rect.width / 2 -
+                                    (currentRect.left + currentRect.width / 2);
+                                const vertical = rect.top + rect.height / 2 -
+                                    (currentRect.top + currentRect.height / 2);
+                                const primary = key === 'ArrowRight' ? horizontal
+                                    : key === 'ArrowLeft' ? -horizontal
+                                        : key === 'ArrowDown' ? vertical : -vertical;
+                                if (primary <= 0) return;
+                                const cross = key === 'ArrowLeft' || key === 'ArrowRight'
+                                    ? Math.abs(vertical)
+                                    : Math.abs(horizontal);
+                                const score = primary + cross * 2;
+                                if (score < nextScore) {
+                                    nextScore = score;
+                                    nextButton = button;
+                                }
+                            });
+                            if (nextButton) {
+                                nextButton.focus();
+                                event.preventDefault();
+                                return;
+                            }
+                        }
+                    }
+                }
+
                 if (riverView.classList.contains('active')) {
                     if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') {
                         riverInput.left = true;
